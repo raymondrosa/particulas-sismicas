@@ -1,7 +1,34 @@
 {
   "version": 1,
-  "updated_at": "2026-11-30T01:22:22.247367Z",
+  "updated_at": "2026-11-30T10:26:56.063584Z",
   "events": [
+    {
+      "id": "20261130T073453Z-pico",
+      "timestamp": "2026-11-30T07:34:53Z",
+      "level": "pico",
+      "direction": "up",
+      "groups": [
+        "particulas"
+      ],
+      "variables": [
+        {
+          "label": "Partículas reales",
+          "state": "spike",
+          "group": "particulas",
+          "unit": "u",
+          "delta": 105.0,
+          "z": 7.0,
+          "baseline": 521.0,
+          "sigma": 15.0,
+          "minDelta": 20.0,
+          "zThreshold": 5.5,
+          "recentMedian": 521.0,
+          "lastValue": 626.0,
+          "relative": 0.2015,
+          "direction": "up"
+        }
+      ]
+    },
     {
       "id": "20261129T222213Z-pico",
       "timestamp": "2026-11-29T22:22:13Z",
