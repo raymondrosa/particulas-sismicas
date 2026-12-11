@@ -68,7 +68,7 @@
             <span class="alert-history-time" id="alertHistoryTime"></span>
             <span class="alert-history-check" id="alertHistoryCheck"></span>
         </div>
-        <p class="alert-history-note">Línea de tiempo experimental que combina anomalías de partículas/aceleración con los sismos M≥6.0 de USGS de los últimos 7 días. La física molecular se muestra en su gráfica como referencia, pero no genera avisos. Todo en UTC.</p>
+        <p class="alert-history-note">Línea de tiempo experimental que combina anomalías de partículas/aceleración con los sismos M≥6.0 de USGS de los últimos 7 días. La física molecular se muestra en su gráfica como referencia, pero no genera avisos. Los picos requieren confirmación en al menos 2 de las últimas 3 muestras; una muestra aislada del sensor no genera aviso. Todo en UTC.</p>
         <div class="alert-history-toolbar">
             <div class="history-legend" aria-label="Leyenda del historial">
                 <span><i class="history-dot anomaly"></i> Anomalías</span>
@@ -794,6 +794,18 @@
                 return 1.4826 * trendMedian(values.map(v => Math.abs(v - med)));
             }
 
+            function trendSpikeConfirmed(vals, baseMed, sigma, cfg, spikeZ, sign) {
+                const start = Math.max(0, vals.length - 3);
+                let count = 0;
+                for (let i = start; i < vals.length; i++) {
+                    const change = vals[i] - baseMed;
+                    if (sign > 0 && change < 0) continue;
+                    if (sign < 0 && change > 0) continue;
+                    if (Math.abs(change) >= cfg.minDelta && Math.abs(change) / sigma >= spikeZ) count++;
+                }
+                return count >= 2;
+            }
+
             function analyzeTrendSeries(feeds, field, cfg) {
                 if (!feeds || !feeds.length || !cfg) return null;
                 const vals = [];
@@ -825,7 +837,9 @@
                     const lastDelta = Math.abs(vals[vals.length - 1] - baseMed);
                     const spikeZ = cfg.spikeZ || TREND.zSpike;
                     const relOk = !cfg.minRelative || lastDelta >= Math.abs(baseMed) * cfg.minRelative;
-                    if (lastDelta >= cfg.minDelta && relOk && Math.abs(zLast) >= spikeZ) state = 'spike';
+                    const sign = vals[vals.length - 1] >= baseMed ? 1 : -1;
+                    if (lastDelta >= cfg.minDelta && relOk && Math.abs(zLast) >= spikeZ &&
+                        trendSpikeConfirmed(vals, baseMed, sigma, cfg, spikeZ, sign)) state = 'spike';
                 }
 
                 const direction = (state === 'spike' ? (vals[vals.length - 1] - baseMed) : delta) >= 0 ? 'up' : 'down';

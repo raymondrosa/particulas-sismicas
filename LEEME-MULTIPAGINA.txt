@@ -112,3 +112,14 @@ HISTORIAL COMBINADO
 - Cada sismo indica la anomalía más cercana y enlace a USGS.
 - Los avisos siguen siendo solo de partículas reales, imaginarias y
   aceleración; la física molecular se excluye del historial.
+
+
+CONFIRMACIÓN DE PICOS
+---------------------
+- Un pico solo se registra si al menos 2 de las últimas 3 muestras
+  superan el umbral en la misma dirección.
+- Esto elimina los falsos avisos producidos por una sola muestra
+  anómala del sensor, que era la causa de los picos cada pocas horas.
+- No se bajaron los umbrales: el análisis de 60 días no mostró un
+  precursor consistente en partículas imaginarias ni en la resultante
+  de aceleración.
