@@ -66,6 +66,8 @@ SCAN_HOURS = 6  # ventana de respaldo para cubrir retrasos del workflow
 SPIKE_RULES = {
     "Partículas reales": (5.5, 0.10),
 }
+SPIKE_CONFIRM_SAMPLES = 3   # revisar las últimas 3 muestras
+SPIKE_CONFIRM_REQUIRED = 2  # exigir al menos 2 muestras con pico
 MAX_EVENTS = 100
 
 
@@ -82,6 +84,25 @@ def robust_sigma(values, center, floor):
         return floor
     mad = 1.4826 * median([abs(v - center) for v in values])
     return max(mad, abs(center) * 0.005, floor, 1e-9)
+
+
+def spike_confirmed(values, center, sigma, min_delta, spike_z, sign, end_index=None):
+    """Exige que un pico se repita en al menos 2 de las últimas 3 muestras."""
+    if not values:
+        return False
+    if end_index is None:
+        end_index = len(values) - 1
+    start = max(0, end_index - SPIKE_CONFIRM_SAMPLES + 1)
+    count = 0
+    for value in values[start:end_index + 1]:
+        change = value - center
+        if sign > 0 and change < 0:
+            continue
+        if sign < 0 and change > 0:
+            continue
+        if abs(change) >= min_delta and abs(change) / sigma >= spike_z:
+            count += 1
+    return count >= SPIKE_CONFIRM_REQUIRED
 
 
 def fetch_feeds(channel_id, api_key):
@@ -177,7 +198,9 @@ def analyze(feeds_by_channel):
         else:
             last_change = abs(values[-1] - center)
             relative_ok = not min_relative or last_change >= abs(center) * min_relative
-            if last_change >= min_delta and relative_ok and abs(z_last) >= spike_z:
+            last_sign = 1 if values[-1] >= center else -1
+            if (last_change >= min_delta and relative_ok and abs(z_last) >= spike_z
+                    and spike_confirmed(values, center, sigma, min_delta, spike_z, last_sign)):
                 state = "spike"
 
         direction_value = (values[-1] - center) if state == "spike" else delta
@@ -206,13 +229,15 @@ def analyze(feeds_by_channel):
         # para no perder picos cuando GitHub retrasa el workflow.
         latest_time = parse_time(pairs[-1][1]) if pairs else None
         scan_start = latest_time - timedelta(hours=SCAN_HOURS) if latest_time else None
-        for value, created_at in pairs:
+        for index, (value, created_at) in enumerate(pairs):
             timestamp = parse_time(created_at)
             if scan_start and timestamp and timestamp < scan_start:
                 continue
             change = abs(value - center)
             relative_ok = not min_relative or change >= abs(center) * min_relative
-            if change >= min_delta and relative_ok and abs((value - center) / sigma) >= spike_z:
+            sign = 1 if value >= center else -1
+            if (change >= min_delta and relative_ok and abs((value - center) / sigma) >= spike_z
+                    and spike_confirmed(values, center, sigma, min_delta, spike_z, sign, index)):
                 recent_spikes.append(
                     {
                         "label": label,
