@@ -144,3 +144,11 @@ PICOS VISUALES
 - Se pueden activar o desactivar sin recargar la página.
 - Los puntos ámbar y azul siguen siendo el máximo y mínimo global de cada serie;
   las líneas y puntos rojos/naranjas siguen siendo los avisos del historial.
+
+
+HISTORIAL MÁS RECIENTE
+----------------------
+- El historial abre ahora con los eventos más recientes primero.
+- El botón "Orden cronológico" sigue disponible para verlo del más antiguo al más nuevo.
+- Los picos visuales violetas no se registran como avisos; solo se registran
+  las anomalías que superan los umbrales estadísticos.

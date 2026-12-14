@@ -68,15 +68,15 @@
             <span class="alert-history-time" id="alertHistoryTime"></span>
             <span class="alert-history-check" id="alertHistoryCheck"></span>
         </div>
-        <p class="alert-history-note">Línea de tiempo experimental que combina anomalías de partículas/aceleración con los sismos M≥6.0 de USGS de los últimos 7 días. La física molecular se muestra en su gráfica como referencia, pero no genera avisos. Los picos requieren confirmación en al menos 2 de las últimas 3 muestras; una muestra aislada del sensor no genera aviso. Un pico visual no siempre es un aviso: cada gráfica usa su propia escala y el aviso solo se registra al superar el umbral estadístico. Todo en UTC.</p>
+        <p class="alert-history-note">Línea de tiempo experimental que combina anomalías de partículas/aceleración con los sismos M≥6.0 de USGS de los últimos 7 días. La física molecular se muestra en su gráfica como referencia, pero no genera avisos. Los picos requieren confirmación en al menos 2 de las últimas 3 muestras; una muestra aislada del sensor no genera aviso. Un pico visual no siempre es un aviso: cada gráfica usa su propia escala y el aviso solo se registra al superar el umbral estadístico. Los puntos violetas de la capa de picos visuales no son avisos del historial. Todo en UTC.</p>
         <div class="alert-history-toolbar">
             <div class="history-legend" aria-label="Leyenda del historial">
                 <span><i class="history-dot anomaly"></i> Anomalías</span>
                 <span><i class="history-dot quake"></i> Sismos M≥6</span>
             </div>
             <div class="history-sort" role="group" aria-label="Orden del historial">
-                <button type="button" id="historySortAsc" class="active">Orden cronológico</button>
-                <button type="button" id="historySortDesc">Más recientes</button>
+                <button type="button" id="historySortAsc">Orden cronológico</button>
+                <button type="button" id="historySortDesc" class="active">Más recientes</button>
             </div>
         </div>
         <ul class="alert-history-list" id="alertHistoryList" aria-live="polite">
@@ -1040,7 +1040,7 @@
                 }
             }
 
-            let historySortOrder = 'asc';
+            let historySortOrder = 'desc';
             let lastHistoryData = null;
             let lastHistoryQuakes = [];
 
