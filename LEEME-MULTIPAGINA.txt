@@ -123,3 +123,14 @@ CONFIRMACIÓN DE PICOS
 - No se bajaron los umbrales: el análisis de 60 días no mostró un
   precursor consistente en partículas imaginarias ni en la resultante
   de aceleración.
+
+
+ESCALA DE LAS GRÁFICAS
+----------------------
+- Cada gráfica ajusta su eje Y a su propio rango. Una serie casi plana
+  puede parecer muy variable solo por la escala.
+- Los puntos ámbar y azul son máximo y mínimo de la serie, no avisos.
+- Solo se registra una anomalía cuando se supera el umbral estadístico
+  y, en picos, la confirmación de 2 de las últimas 3 muestras.
+- La serie imaginaria actual se mantiene dentro de su rango normal; no
+  genera aviso aunque su gráfica se vea movida.
