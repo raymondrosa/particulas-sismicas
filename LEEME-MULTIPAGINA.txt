@@ -134,3 +134,13 @@ ESCALA DE LAS GRÁFICAS
   y, en picos, la confirmación de 2 de las últimas 3 muestras.
 - La serie imaginaria actual se mantiene dentro de su rango normal; no
   genera aviso aunque su gráfica se vea movida.
+
+
+PICOS VISUALES
+--------------
+- En graficas.html hay una casilla "Mostrar picos visuales".
+- Marca máximos y mínimos locales prominentes con puntos violetas huecos.
+- Es una capa solo visual: no crea avisos ni modifica el historial.
+- Se pueden activar o desactivar sin recargar la página.
+- Los puntos ámbar y azul siguen siendo el máximo y mínimo global de cada serie;
+  las líneas y puntos rojos/naranjas siguen siendo los avisos del historial.

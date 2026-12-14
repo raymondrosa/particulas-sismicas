@@ -1920,3 +1920,68 @@ body {
         white-space: normal;
     }
 }
+
+
+/* ===== CAPA DE PICOS VISUALES ===== */
+.chart-tools {
+    max-width: 1400px;
+    margin: 0 auto 10px;
+    padding: 0 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+}
+
+.visual-peaks-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border: 1px solid rgba(192, 132, 252, 0.35);
+    border-radius: 999px;
+    background: rgba(3, 14, 26, 0.65);
+    color: #E9D5FF;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+}
+
+.visual-peaks-control input {
+    accent-color: #C084FC;
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+}
+
+.visual-peaks-control:hover {
+    border-color: #C084FC;
+    box-shadow: 0 0 14px rgba(192, 132, 252, 0.18);
+}
+
+.visual-peaks-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.58);
+}
+
+.visual-peaks-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 2px solid #C084FC;
+    background: transparent;
+    box-shadow: 0 0 8px rgba(192, 132, 252, 0.45);
+}
+
+@media (max-width: 600px) {
+    .chart-tools {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

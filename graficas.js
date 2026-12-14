@@ -79,6 +79,7 @@
         return groups.includes(cfg.group);
     }
 
+    let visualPeaksEnabled = true;
     const chartInstances = {};
     let combinedChart = null;
     let seismicChart = null;
@@ -273,6 +274,91 @@
         grid.appendChild(seismicWrapper);
     }
 
+    function findVisualPeaks(data) {
+        const n = data ? data.length : 0;
+        const candidates = [];
+        if (n < 7) return new Map();
+
+        for (let i = 2; i < n - 2; i++) {
+            const value = data[i];
+            if (!Number.isFinite(value)) continue;
+            const neighbors = [data[i - 2], data[i - 1], data[i + 1], data[i + 2]]
+                .filter(Number.isFinite);
+            if (neighbors.length < 4) continue;
+            const high = value >= Math.max.apply(null, neighbors) &&
+                (value > data[i - 1] || value > data[i + 1]);
+            const low = value <= Math.min.apply(null, neighbors) &&
+                (value < data[i - 1] || value < data[i + 1]);
+            if (!high && !low) continue;
+            const center = median(neighbors);
+            const prominence = Math.abs(value - center);
+            if (prominence <= 0) continue;
+            candidates.push({ index: i, type: high ? 'high' : 'low', prominence: prominence });
+        }
+
+        candidates.sort((a, b) => b.prominence - a.prominence);
+        const selected = new Map();
+        let highCount = 0;
+        let lowCount = 0;
+        for (const candidate of candidates) {
+            if (candidate.type === 'high' && highCount >= 8) continue;
+            if (candidate.type === 'low' && lowCount >= 8) continue;
+            let tooClose = false;
+            selected.forEach((_, index) => {
+                if (Math.abs(index - candidate.index) < 3) tooClose = true;
+            });
+            if (tooClose) continue;
+            selected.set(candidate.index, candidate.type);
+            if (candidate.type === 'high') highCount++;
+            else lowCount++;
+        }
+        return selected;
+    }
+
+    function visualPeaksDataset(data) {
+        const selected = findVisualPeaks(data);
+        const values = data.map((value, index) => selected.has(index) ? value : null);
+        const backgrounds = data.map((value, index) => {
+            const type = selected.get(index);
+            return type === 'high' ? '#E879F9' : (type === 'low' ? '#A78BFA' : 'transparent');
+        });
+        const radii = data.map((value, index) => {
+            const type = selected.get(index);
+            return type === 'high' ? 3.4 : (type === 'low' ? 3.0 : 0);
+        });
+        return {
+            label: 'Pico visual',
+            data: values,
+            showLine: false,
+            pointStyle: 'circle',
+            pointBackgroundColor: backgrounds,
+            pointBorderColor: '#0B1624',
+            pointBorderWidth: 1.5,
+            pointRadius: radii,
+            pointHoverRadius: 5,
+            pointHitRadius: 8,
+            fill: false,
+            tension: 0,
+            hidden: !visualPeaksEnabled
+        };
+    }
+
+    function setVisualPeaksEnabled(enabled) {
+        visualPeaksEnabled = enabled;
+        Object.keys(chartInstances).forEach(id => {
+            const chart = chartInstances[id];
+            if (chart && chart.data && chart.data.datasets[1]) {
+                chart.data.datasets[1].hidden = !enabled;
+                chart.update('none');
+            }
+        });
+        const modalCanvas = document.getElementById('modalCanvas');
+        if (modalCanvas && modalCanvas._chart && modalCanvas._chart.data.datasets[1]) {
+            modalCanvas._chart.data.datasets[1].hidden = !enabled;
+            modalCanvas._chart.update('none');
+        }
+    }
+
     function individualOptions(lines) {
         return {
             responsive: true,
@@ -346,6 +432,13 @@
             chart.data.datasets[0].pointBorderColor = hl.border;
             chart.data.datasets[0].pointBorderWidth = hl.width;
             chart.data.datasets[0].pointRadius = hl.radius;
+            const visual = visualPeaksDataset(data);
+            if (chart.data.datasets[1]) {
+                chart.data.datasets[1].data = visual.data;
+                chart.data.datasets[1].pointBackgroundColor = visual.pointBackgroundColor;
+                chart.data.datasets[1].pointRadius = visual.pointRadius;
+                chart.data.datasets[1].hidden = !visualPeaksEnabled;
+            }
             chart.options.plugins.alertLines = { lines: lines };
             chart.update('none');
             return;
@@ -369,7 +462,7 @@
                     pointHitRadius: 10,
                     fill: true,
                     tension: 0.2
-                }]
+                }, visualPeaksDataset(data)]
             },
             options: individualOptions(lines)
         });
@@ -776,6 +869,12 @@
         setInterval(updateChartsData, 20000);
         setInterval(updateSeismic, 300000);
         setInterval(loadHistory, 600000);
+
+        const visualToggle = document.getElementById('visualPeaksToggle');
+        if (visualToggle) {
+            visualPeaksEnabled = visualToggle.checked;
+            visualToggle.addEventListener('change', () => setVisualPeaksEnabled(visualToggle.checked));
+        }
 
         const closeButton = document.getElementById('modalCloseBtn');
         const modal = document.getElementById('chartModal');
