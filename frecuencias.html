@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <meta name="description" content="Análisis de frecuencias del Observatorio Internacional de Partículas del TOA: espectros FFT de partículas reales, imaginarias y aceleración.">
+    <title>Frecuencias · Observatorio Internacional de Partículas del TOA</title>
+    <link rel="stylesheet" href="styles.css?v=7">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
+    <script src="frecuencias.js" defer></script>
+</head>
+<body class="frequency-page-body">
+
+    <div class="header-container">
+        <div class="header-row">
+            <img src="logo.jpg" alt="Logo Observatorio Internacional de Partículas del TOA" class="logo" loading="lazy" width="130" height="auto" decoding="async">
+            <div class="header-copy">
+                <p class="header-kicker">International TOA Particle Observatory</p>
+                <h1>Observatorio de Partículas del TOA</h1>
+                <p class="header-subtitle">Análisis de frecuencias · FFT de baja frecuencia · horarios en UTC</p>
+            </div>
+            <div class="status">
+                <span class="status-circle" style="background-color: #22D3EE;"></span>
+                <span id="frequencyStatus">Cargando espectros…</span>
+            </div>
+        </div>
+    </div>
+
+    <nav class="section-nav" aria-label="Secciones del sitio">
+        <a href="index.html">Inicio</a>
+        <a href="index.html#trendPanel">Estado</a>
+        <a href="index.html#alertHistory">Historial</a>
+        <a href="index.html#datos">Datos</a>
+        <a href="graficas.html">Gráficas</a>
+        <a href="frecuencias.html" aria-current="page">Frecuencias</a>
+        <a href="mapa.html?v=4">Mapa</a>
+        <a href="metodologia.html">Metodología</a>
+        <a href="index.html#donativos">Donativos</a>
+    </nav>
+
+    <main class="frequency-page">
+        <h2 class="section-title" id="frecuencias">Análisis de frecuencias</h2>
+        <p class="page-note">Espectros de amplitud calculados con FFT sobre las últimas muestras del sensor. Se remuestrea a intervalos uniformes de 2 minutos, se elimina la tendencia lineal y se aplica una ventana Hann. El rango mostrado son frecuencias bajas en mHz (periodos de minutos a días); no es la banda sísmica de Hz. 1 mHz = 0.001 Hz. Los huecos se interpolan linealmente y la cobertura se indica arriba.</p>
+
+        <div class="frequency-meta" id="frequencyMeta">
+            <div class="frequency-stat"><span>Muestras FFT</span><strong>4096</strong></div>
+            <div class="frequency-stat"><span>Intervalo</span><strong>2 min</strong></div>
+            <div class="frequency-stat"><span>Resolución</span><strong>≈ 0.002 mHz</strong></div>
+            <div class="frequency-stat"><span>Nyquist</span><strong>4.17 mHz</strong></div>
+        </div>
+
+        <div class="charts-grid" id="frequencyCharts"></div>
+
+        <section class="frequency-results" aria-labelledby="frequencyResultsTitle">
+            <h3 id="frequencyResultsTitle">Picos espectrales principales</h3>
+            <p class="frequency-note">Los tres picos de mayor amplitud de cada variable. Son componentes de frecuencia de la serie; no se interpretan como predicción sísmica.</p>
+            <div class="frequency-table-wrap" id="frequencyTable">
+                <p class="frequency-empty">Calculando espectros…</p>
+            </div>
+        </section>
+    </main>
+
+    <div class="page-cta">
+        <h2>Más información</h2>
+        <p>Consulta las series de tiempo, el historial de anomalías y la metodología de detección.</p>
+        <a href="graficas.html">Abrir gráficas →</a>
+        <a href="metodologia.html">Ver metodología →</a>
+        <a href="index.html">Ir al inicio →</a>
+    </div>
+
+    <div class="footer">
+        <strong>CC-SA Prof. Raymond Rosa Ávila</strong> &bull; Observatorio Internacional de Partículas del TOA &bull; 2026
+    </div>
+
+</body>
+</html>

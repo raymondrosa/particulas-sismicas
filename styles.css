@@ -1985,3 +1985,143 @@ body {
         flex-direction: column;
     }
 }
+
+
+/* ===== PÁGINA DE FRECUENCIAS ===== */
+.frequency-page {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 4px;
+}
+
+.frequency-meta {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0 auto 14px;
+}
+
+.frequency-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 9px 10px;
+    border-radius: 9px;
+    background: rgba(3, 14, 26, 0.68);
+    border: 1px solid rgba(34, 211, 238, 0.14);
+}
+
+.frequency-stat span {
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.58);
+    font-weight: 700;
+}
+
+.frequency-stat strong {
+    font-size: 0.84rem;
+    line-height: 1.25;
+    color: #DFFAFF;
+    overflow-wrap: anywhere;
+}
+
+.frequency-page .charts-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-bottom: 16px;
+}
+
+.frequency-chart canvas {
+    max-height: 240px;
+}
+
+.frequency-results {
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(34, 211, 238, 0.18);
+    border-left: 6px solid #8ECAE6;
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    box-shadow: var(--shadow-card);
+    margin-bottom: 16px;
+}
+
+.frequency-results h3 {
+    margin: 0 0 5px;
+    font-size: 0.98rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #DFFAFF;
+}
+
+.frequency-note {
+    margin: 0 auto 10px;
+    max-width: 85ch;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.68);
+}
+
+.frequency-table-wrap {
+    overflow-x: auto;
+}
+
+.frequency-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.78rem;
+}
+
+.frequency-table th,
+.frequency-table td {
+    padding: 7px 9px;
+    text-align: left;
+    border-bottom: 1px solid rgba(34, 211, 238, 0.12);
+    font-variant-numeric: tabular-nums;
+}
+
+.frequency-table th {
+    color: #8ECAE6;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 0.66rem;
+}
+
+.frequency-table td {
+    color: rgba(255, 255, 255, 0.82);
+}
+
+.frequency-variable {
+    font-weight: 800;
+    color: #DFFAFF !important;
+    vertical-align: top;
+}
+
+.frequency-empty {
+    margin: 8px 0;
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.65);
+}
+
+@media (max-width: 1100px) {
+    .frequency-page .charts-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .frequency-meta {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .frequency-page .charts-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .frequency-meta {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .frequency-results {
+        padding: 12px 12px;
+    }
+}

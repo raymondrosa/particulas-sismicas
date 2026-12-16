@@ -5,14 +5,16 @@ Sube estos archivos a la rama main:
 1. index.html
 2. graficas.html
 3. graficas.js
-4. mapa.html
-5. mapa.js
-6. mundo.geojson
-7. leaflet.css
-8. leaflet.js
-9. metodologia.html
-10. styles.css
-11. scripts/actualizar_alertas.py
+4. frecuencias.html
+5. frecuencias.js
+6. mapa.html
+7. mapa.js
+8. mundo.geojson
+9. leaflet.css
+10. leaflet.js
+11. metodologia.html
+12. styles.css
+13. scripts/actualizar_alertas.py
 
 NO reemplaces alertas.json. Conserva fondo.png y logo.jpg.
 
@@ -20,6 +22,8 @@ ESTRUCTURA NUEVA
 ----------------
 - index.html: guía general, estado, avisos, historial y datos en vivo.
 - graficas.html: gráficas individuales con escala propia y sismos.
+- frecuencias.html: espectros FFT de partículas y aceleración.
+- frecuencias.js: cálculo FFT, remuestreo, picos y gráficas espectrales.
 - mapa.html: mapa mundial genérico con los sismos M≥6 de los últimos 7 días.
 - mapa.js: lógica del mapa, marcadores, lista y detalles.
 - mundo.geojson: fronteras de países para dibujar el mapa sin teselas externas.
@@ -60,7 +64,7 @@ de eso la página entra en reposo si no llegan muestras.
 
 CÓMO APLICARLO
 --------------
-1. Sube los once archivos.
+1. Sube los trece archivos.
 2. Deja que "Publicar página" despliegue o ejecútalo manualmente.
 3. Ejecuta "Actualizar historial de avisos" si quieres actualizar el historial.
 4. Recarga con Ctrl+F5.
@@ -152,3 +156,16 @@ HISTORIAL MÁS RECIENTE
 - El botón "Orden cronológico" sigue disponible para verlo del más antiguo al más nuevo.
 - Los picos visuales violetas no se registran como avisos; solo se registran
   las anomalías que superan los umbrales estadísticos.
+
+
+ANÁLISIS DE FRECUENCIAS
+-----------------------
+- La página frecuencias.html calcula la FFT de partículas reales,
+  imaginarias y aceleración X/Y/Z/resultante.
+- Remuestrea a 2 minutos, elimina tendencia lineal, aplica ventana Hann
+  y usa 4096 muestras (ventana aproximada de 5.7 días).
+- Muestra la amplitud contra frecuencia en escala logarítmica y una tabla
+  con los tres picos espectrales principales de cada variable.
+- Rango: frecuencias bajas en mHz (periodos de minutos a días), no la banda
+  sísmica de Hz. 1 mHz = 0.001 Hz. La resolución es aproximadamente 0.002 mHz.
+- Los resultados son descriptivos; no son una predicción sísmica.
