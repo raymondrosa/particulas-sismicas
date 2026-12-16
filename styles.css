@@ -2125,3 +2125,73 @@ body {
         padding: 12px 12px;
     }
 }
+
+
+/* ===== AVISOS ESPECTRALES ===== */
+.frequency-alerts {
+    margin: 0 0 14px;
+    padding: 13px 16px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 152, 0, 0.22);
+    border-left: 6px solid #FF9800;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card);
+}
+
+.frequency-alerts h3 {
+    margin: 0 0 4px;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #FFD29A;
+}
+
+.frequency-alert-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.frequency-alert {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(255, 152, 0, 0.07);
+    border: 1px solid rgba(255, 152, 0, 0.18);
+    font-size: 0.76rem;
+    color: rgba(255, 255, 255, 0.82);
+}
+
+.frequency-alert-badge {
+    font-size: 0.65rem;
+    font-weight: 800;
+    color: #FFB74D;
+    letter-spacing: 0.04em;
+}
+
+.frequency-alert strong {
+    color: #DFFAFF;
+}
+
+
+.frequency-chart .chart-label {
+    padding-right: 78px;
+    font-size: 0.78rem;
+}
+
+.frequency-chart .expand-hint {
+    font-size: 0.66rem;
+}
+
+
+.alert-history-item.spectral {
+    border-left-color: #C084FC;
+    background: rgba(192, 132, 252, 0.07);
+}
+
+.alert-history-item.spectral .alert-history-level {
+    color: #E9D5FF;
+}

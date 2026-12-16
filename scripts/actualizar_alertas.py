@@ -61,6 +61,7 @@ GRAVITY_PR = 9.78  # gravedad media en Puerto Rico (m/s²)
 
 COOLDOWN_ALERTA = timedelta(hours=6)
 COOLDOWN_PICO = timedelta(hours=2)
+COOLDOWN_ESPECTRAL = timedelta(hours=12)
 SCAN_HOURS = 6  # ventana de respaldo para cubrir retrasos del workflow
 # (umbral z de pico, cambio relativo mínimo respecto a la línea base)
 SPIKE_RULES = {
@@ -298,6 +299,7 @@ def analyze(feeds_by_channel):
         "spikes": spikes,
         "signals": active,
         "strong_groups": strong_groups,
+        "calibrated": feeds_by_channel,
     }
 
 
@@ -339,7 +341,9 @@ def parse_time(value):
 
 
 def already_recorded(events, level, direction, groups, reference_time):
-    cooldown = COOLDOWN_ALERTA if level == "alerta" else COOLDOWN_PICO
+    cooldown = (COOLDOWN_ALERTA if level == "alerta"
+                else COOLDOWN_ESPECTRAL if level == "espectral"
+                else COOLDOWN_PICO)
     group_key = tuple(groups)
     for event in events:
         if event.get("level") != level:
@@ -352,6 +356,186 @@ def already_recorded(events, level, direction, groups, reference_time):
         if timestamp and abs((reference_time - timestamp).total_seconds()) < cooldown.total_seconds():
             return True
     return False
+
+
+# ===== ANÁLISIS ESPECTRAL (FFT) =====
+FFT_SIZE = 4096
+FFT_SAMPLE_SECONDS = 120
+SPECTRAL_Z = 4.5
+SPECTRAL_RATIO = 2.5
+SPECTRAL_SERIES = [
+    ("field1", "Partículas reales", "particulas", "u", "ch1"),
+    ("field2", "Partículas imaginarias", "particulas", "u", "ch1"),
+    ("field3", "Física molecular", "molecular", "u", "ch1"),
+    ("field4", "Coord. x", "contexto", "u", "ch1"),
+    ("field5", "Coord. y", "contexto", "u", "ch1"),
+    ("field6", "Coord. z", "contexto", "u", "ch1"),
+    ("field7", "Ángulo", "contexto", "°", "ch1"),
+    ("_ax", "Aceleración X", "aceleracion", "m/s²", "ch2"),
+    ("_ay", "Aceleración Y", "aceleracion", "m/s²", "ch2"),
+    ("_az", "Aceleración Z", "aceleracion", "m/s²", "ch2"),
+    ("_ares", "Aceleración resultante", "aceleracion", "m/s²", "ch2"),
+]
+
+
+def fft(values):
+    """FFT iterativa (Cooley-Tukey) de una lista de complejos."""
+    n = len(values)
+    j = 0
+    for i in range(1, n):
+        bit = n >> 1
+        while j & bit:
+            j ^= bit
+            bit >>= 1
+        j ^= bit
+        if i < j:
+            values[i], values[j] = values[j], values[i]
+    length = 2
+    while length <= n:
+        angle = -2.0 * math.pi / length
+        wlen = complex(math.cos(angle), math.sin(angle))
+        for start in range(0, n, length):
+            w = 1 + 0j
+            for k in range(length // 2):
+                even = start + k
+                odd = even + length // 2
+                u = values[even]
+                v = values[odd] * w
+                values[even] = u + v
+                values[odd] = u - v
+                w *= wlen
+        length <<= 1
+    return values
+
+
+def spectral_values(values):
+    """Elimina tendencia lineal, aplica Hann y devuelve frecuencias y amplitudes."""
+    n = len(values)
+    sum_x = sum(range(n))
+    sum_y = sum(values)
+    sum_xx = sum(i * i for i in range(n))
+    sum_xy = sum(i * value for i, value in enumerate(values))
+    denominator = n * sum_xx - sum_x * sum_x
+    slope = (n * sum_xy - sum_x * sum_y) / denominator if denominator else 0.0
+    intercept = (sum_y - slope * sum_x) / n
+    window_sum = 0.0
+    data = []
+    for i, value in enumerate(values):
+        window = 0.5 * (1.0 - math.cos(2.0 * math.pi * i / (n - 1)))
+        data.append(complex((value - (intercept + slope * i)) * window, 0.0))
+        window_sum += window
+    fft(data)
+    df = 1.0 / (n * FFT_SAMPLE_SECONDS)
+    freqs = []
+    amps = []
+    for k in range(1, n // 2 + 1):
+        freqs.append(k * df)
+        amps.append(2.0 * abs(data[k]) / window_sum)
+    return freqs, amps
+
+
+def spectral_metrics(freqs, amps, index):
+    low = max(0, index - 25)
+    high = min(len(amps), index + 26)
+    log_values = []
+    linear_values = []
+    for i in range(low, high):
+        if abs(i - index) < 3:
+            continue
+        value = amps[i]
+        if value <= 0:
+            continue
+        log_values.append(math.log10(value + 1e-12))
+        linear_values.append(value)
+    if len(log_values) < 8:
+        return 0.0, 0.0
+    center = median(log_values)
+    sigma = max(1.4826 * median([abs(value - center) for value in log_values]), 1e-6)
+    z = (math.log10(amps[index] + 1e-12) - center) / sigma
+    ratio = amps[index] / max(median(linear_values), 1e-12)
+    return z, ratio
+
+
+def resample_series(raw, start_ms, end_ms, count):
+    if not raw:
+        return None
+    values = []
+    dt_ms = (end_ms - start_ms) / (count - 1)
+    pointer = 0
+    for i in range(count):
+        target = start_ms + i * dt_ms
+        while pointer < len(raw) - 1 and raw[pointer + 1][0] <= target:
+            pointer += 1
+        left = raw[pointer]
+        right = raw[min(pointer + 1, len(raw) - 1)]
+        if target <= left[0]:
+            value = left[1]
+        elif target >= right[0]:
+            value = right[1]
+        else:
+            span = right[0] - left[0]
+            value = left[1] + (right[1] - left[1]) * ((target - left[0]) / span) if span > 0 else left[1]
+        values.append(value)
+    return values
+
+
+def analyze_spectral(feeds_by_channel):
+    series = []
+    for field, label, group, unit, channel in SPECTRAL_SERIES:
+        raw = []
+        for feed in feeds_by_channel.get(channel, []):
+            value = feed.get(field)
+            created = feed.get("created_at")
+            if value is None or value == "" or not created:
+                continue
+            timestamp = parse_time(created)
+            if timestamp is None:
+                continue
+            try:
+                raw.append((timestamp.timestamp(), float(value)))
+            except (TypeError, ValueError):
+                continue
+        raw.sort(key=lambda item: item[0])
+        if raw:
+            series.append({"field": field, "label": label, "group": group, "unit": unit,
+                           "channel": channel, "raw": raw})
+    if not series:
+        return {"peaks": [], "window": None}
+
+    end_ms = min(item["raw"][-1][0] for item in series) * 1000.0
+    start_ms = end_ms - (FFT_SIZE - 1) * FFT_SAMPLE_SECONDS * 1000.0
+    peaks = []
+    for item in series:
+        values = resample_series(item["raw"], start_ms, end_ms, FFT_SIZE)
+        if not values:
+            continue
+        freqs, amps = spectral_values(values)
+        for i in range(2, len(amps) - 2):
+            if not (amps[i] > amps[i - 1] and amps[i] >= amps[i + 1] and amps[i] > 0):
+                continue
+            z, ratio = spectral_metrics(freqs, amps, i)
+            if z >= SPECTRAL_Z and ratio >= SPECTRAL_RATIO:
+                peaks.append({
+                    "label": item["label"],
+                    "group": item["group"],
+                    "unit": item["unit"],
+                    "frequency": round(freqs[i], 10),
+                    "period": round(1.0 / freqs[i], 2) if freqs[i] else None,
+                    "amplitude": round(amps[i], 8),
+                    "z": round(z, 2),
+                    "ratio": round(ratio, 2),
+                })
+    peaks.sort(key=lambda item: item["z"], reverse=True)
+    return {
+        "peaks": peaks[:8],
+        "window": {
+            "start": datetime.fromtimestamp(start_ms / 1000.0, tz=timezone.utc).isoformat().replace("+00:00", "Z"),
+            "end": datetime.fromtimestamp(end_ms / 1000.0, tz=timezone.utc).isoformat().replace("+00:00", "Z"),
+            "samples": FFT_SIZE,
+            "sample_seconds": FFT_SAMPLE_SECONDS,
+        },
+        "total_peaks": len(peaks),
+    }
 
 
 def main():
@@ -375,60 +559,100 @@ def main():
             f"(z={item['z_recent']:.1f}) estado={item['state']} dirección={item['direction']}"
         )
 
-    level = result["level"]
-    if level == "alerta":
-        items = result["strong"]
-        cooldown = "6 horas"
-    elif level == "pico":
-        items = result["spikes"]
-        cooldown = "2 horas"
-    else:
-        print("Sin alerta ni pico: no se modifica el historial.")
-        return 0
+    spectral = analyze_spectral(result.get("calibrated", feeds))
+    print(f"Espectrales: {spectral.get('total_peaks', 0)} pico(s) significativo(s)")
+    for peak in spectral.get("peaks", []):
+        print(
+            f"  - {peak['label']}: {peak['frequency'] * 1000:.4f} mHz "
+            f"| z={peak['z']:.2f} | prominencia={peak['ratio']:.2f}x"
+        )
 
-    direction = direction_of(items)
-    groups = sorted({item["group"] for item in items})
     now = datetime.now(timezone.utc)
-    event_time = now
-    if level == "pico":
-        spike_times = [parse_time(item.get("timestamp", "")) for item in items]
-        spike_times = [t for t in spike_times if t is not None]
-        if spike_times:
-            event_time = max(spike_times)
     events = load_events()
+    added = []
 
-    if already_recorded(events, level, direction, groups, event_time):
-        print(f"Evento ya registrado en las últimas {cooldown}: no se duplica.")
+    def sort_events():
+        events.sort(
+            key=lambda item: parse_time(item.get("timestamp", "")) or datetime.min.replace(tzinfo=timezone.utc),
+            reverse=True,
+        )
+
+    # ===== Evento de anomalía temporal =====
+    level = result["level"]
+    if level in ("alerta", "pico"):
+        items = result["strong"] if level == "alerta" else result["spikes"]
+        cooldown = "6 horas" if level == "alerta" else "2 horas"
+        direction = direction_of(items)
+        groups = sorted({item["group"] for item in items})
+        event_time = now
+        if level == "pico":
+            spike_times = [parse_time(item.get("timestamp", "")) for item in items]
+            spike_times = [t for t in spike_times if t is not None]
+            if spike_times:
+                event_time = max(spike_times)
+        if already_recorded(events, level, direction, groups, event_time):
+            print(f"Evento {level} ya registrado en las últimas {cooldown}: no se duplica.")
+        else:
+            event = {
+                "id": event_time.strftime("%Y%m%dT%H%M%SZ") + "-" + level,
+                "timestamp": event_time.isoformat().replace("+00:00", "Z"),
+                "level": level,
+                "direction": direction,
+                "groups": groups,
+                "variables": [
+                    {
+                        "label": item["label"],
+                        "state": item["state"],
+                        "group": item["group"],
+                        "unit": item["unit"],
+                        "delta": round(item["delta"], 4),
+                        "z": round(item["z_last"] if item["state"] == "spike" else item["z_recent"], 2),
+                        "baseline": round(item.get("baseline", 0.0), 4),
+                        "sigma": round(item.get("sigma", 0.0), 4),
+                        "minDelta": round(item.get("min_delta", 0.0), 4),
+                        "zThreshold": round(item.get("z_threshold") or 0.0, 2),
+                        "recentMedian": round(item.get("recent_median", 0.0), 4),
+                        "lastValue": round(item.get("last_value", 0.0), 4),
+                        "relative": None if item["group"] == "aceleracion" else
+                            round(abs(item.get("delta", 0.0)) / abs(item.get("baseline") or 1.0), 4),
+                        "direction": item["direction"],
+                    }
+                    for item in items
+                ],
+            }
+            events.insert(0, event)
+            added.append(event)
+    else:
+        print("Sin alerta ni pico temporal.")
+
+    # ===== Evento espectral =====
+    peaks = spectral.get("peaks", [])
+    if peaks:
+        window = spectral.get("window") or {}
+        groups = sorted({peak["group"] for peak in peaks})
+        event_time = parse_time(window.get("end", "")) or now
+        if already_recorded(events, "espectral", "spectral", groups, event_time):
+            print("Evento espectral ya registrado en las últimas 12 horas: no se duplica.")
+        else:
+            event = {
+                "id": event_time.strftime("%Y%m%dT%H%M%SZ") + "-espectral",
+                "timestamp": event_time.isoformat().replace("+00:00", "Z"),
+                "level": "espectral",
+                "direction": "spectral",
+                "groups": groups,
+                "spectralPeaks": peaks,
+                "window": window,
+            }
+            events.insert(0, event)
+            added.append(event)
+    else:
+        print("Sin picos espectrales significativos.")
+
+    if not added:
+        print("Sin eventos nuevos: no se modifica alertas.json.")
         return 0
 
-    event = {
-        "id": event_time.strftime("%Y%m%dT%H%M%SZ") + "-" + level,
-        "timestamp": event_time.isoformat().replace("+00:00", "Z"),
-        "level": level,
-        "direction": direction,
-        "groups": groups,
-        "variables": [
-            {
-                "label": item["label"],
-                "state": item["state"],
-                "group": item["group"],
-                "unit": item["unit"],
-                "delta": round(item["delta"], 4),
-                "z": round(item["z_last"] if item["state"] == "spike" else item["z_recent"], 2),
-                "baseline": round(item.get("baseline", 0.0), 4),
-                "sigma": round(item.get("sigma", 0.0), 4),
-                "minDelta": round(item.get("min_delta", 0.0), 4),
-                "zThreshold": round(item.get("z_threshold") or 0.0, 2),
-                "recentMedian": round(item.get("recent_median", 0.0), 4),
-                "lastValue": round(item.get("last_value", 0.0), 4),
-                "relative": None if item["group"] == "aceleracion" else round(abs(item.get("delta", 0.0)) / abs(item.get("baseline") or 1.0), 4),
-                "direction": item["direction"],
-            }
-            for item in items
-        ],
-    }
-    events.insert(0, event)
-    events.sort(key=lambda item: parse_time(item.get("timestamp", "")) or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
+    sort_events()
     events = events[:MAX_EVENTS]
     payload = {
         "version": 1,
@@ -439,7 +663,8 @@ def main():
         json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
-    print(f"Evento registrado: {level} {direction} en {', '.join(groups)}")
+    for event in added:
+        print(f"Evento registrado: {event['level']} {event['direction']} en {', '.join(event['groups'])}")
     return 0
 
 

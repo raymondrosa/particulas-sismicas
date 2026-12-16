@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
     <title>Observatorio Internacional de Partículas del TOA</title>
-    <link rel="stylesheet" href="styles.css?v=7">
+    <link rel="stylesheet" href="styles.css?v=10">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/moment@2.29.4/moment.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-moment@1.0.1/dist/chartjs-adapter-moment.min.js" defer></script>
@@ -69,7 +69,7 @@
             <span class="alert-history-time" id="alertHistoryTime"></span>
             <span class="alert-history-check" id="alertHistoryCheck"></span>
         </div>
-        <p class="alert-history-note">Línea de tiempo experimental que combina anomalías de partículas/aceleración con los sismos M≥6.0 de USGS de los últimos 7 días. La física molecular se muestra en su gráfica como referencia, pero no genera avisos. Los picos requieren confirmación en al menos 2 de las últimas 3 muestras; una muestra aislada del sensor no genera aviso. Un pico visual no siempre es un aviso: cada gráfica usa su propia escala y el aviso solo se registra al superar el umbral estadístico. Los puntos violetas de la capa de picos visuales no son avisos del historial. Todo en UTC.</p>
+        <p class="alert-history-note">Línea de tiempo experimental que combina anomalías de partículas/aceleración con los sismos M≥6.0 de USGS de los últimos 7 días. La física molecular se muestra en su gráfica como referencia, pero no genera avisos. Los picos requieren confirmación en al menos 2 de las últimas 3 muestras; una muestra aislada del sensor no genera aviso. Un pico visual no siempre es un aviso: cada gráfica usa su propia escala y el aviso solo se registra al superar el umbral estadístico. Los puntos violetas de la capa de picos visuales no son avisos del historial. Los avisos espectrales se registran como un tipo de evento separado, con frecuencia, periodo y significancia. Todo en UTC.</p>
         <div class="alert-history-toolbar">
             <div class="history-legend" aria-label="Leyenda del historial">
                 <span><i class="history-dot anomaly"></i> Anomalías</span>
@@ -1047,6 +1047,7 @@
             let lastHistoryQuakes = [];
 
             function isMolecularOnlyEvent(event) {
+                if (event && event.level === 'espectral') return false;
                 const groups = Array.isArray(event.groups) ? event.groups : [];
                 const variables = Array.isArray(event.variables) ? event.variables : [];
                 const groupsOnlyMolecular = groups.length > 0 && groups.every(g => g === 'molecular');
@@ -1124,7 +1125,7 @@
 
                 const nearestAnomaly = (lastHistoryData && Array.isArray(lastHistoryData.events))
                     ? lastHistoryData.events
-                        .filter(event => event.timestamp && !isMolecularOnlyEvent(event))
+                        .filter(event => event.timestamp && event.level !== 'espectral' && !isMolecularOnlyEvent(event))
                         .map(event => ({ event: event, time: Date.parse(event.timestamp) }))
                         .filter(entry => Number.isFinite(entry.time))
                         .sort((a, b) => Math.abs(a.time - Number(quake.x)) - Math.abs(b.time - Number(quake.x)))[0]
@@ -1152,6 +1153,70 @@
                 return item;
             }
 
+            function createSpectralHistoryItem(event) {
+                const item = document.createElement('li');
+                item.className = 'alert-history-item spectral';
+
+                const row = document.createElement('div');
+                row.className = 'alert-history-row';
+                const level = document.createElement('span');
+                level.className = 'alert-history-level';
+                level.textContent = '📈 Aviso espectral';
+                const when = document.createElement('time');
+                when.dateTime = event.timestamp || '';
+                when.textContent = formatHistoryTime(event.timestamp);
+                row.appendChild(level);
+                row.appendChild(when);
+                item.appendChild(row);
+
+                const peaks = Array.isArray(event.spectralPeaks) ? event.spectralPeaks : [];
+                const summary = document.createElement('p');
+                summary.className = 'alert-history-summary';
+                summary.textContent = peaks.length + ' pico' + (peaks.length === 1 ? '' : 's') +
+                    ' espectral' + (peaks.length === 1 ? '' : 'es') + ' significativo' +
+                    (peaks.length === 1 ? '' : 's') + ' en la ventana analizada.';
+                item.appendChild(summary);
+
+                peaks.forEach(peak => {
+                    const frequency = Number(peak.frequency);
+                    const amplitude = Number(peak.amplitude);
+                    const z = Number(peak.z);
+                    const ratio = Number(peak.ratio);
+                    const period = Number(peak.period);
+                    const frequencyText = Number.isFinite(frequency)
+                        ? (frequency * 1000).toFixed(frequency * 1000 < 0.1 ? 4 : 2) + ' mHz'
+                        : '—';
+                    const periodText = Number.isFinite(period) && period > 0
+                        ? (period >= 86400 ? (period / 86400).toFixed(1) + ' d'
+                            : (period >= 3600 ? (period / 3600).toFixed(1) + ' h' : (period / 60).toFixed(1) + ' min'))
+                        : '—';
+                    const amplitudeText = Number.isFinite(amplitude)
+                        ? amplitude.toFixed(peak.unit === 'm/s²' ? 4 : 3) + ' ' + (peak.unit || '')
+                        : '—';
+                    const p = document.createElement('p');
+                    p.className = 'alert-history-vars';
+                    p.textContent = (peak.label || 'variable') + ' · ' + frequencyText + ' · ' + periodText +
+                        ' · amplitud ' + amplitudeText + ' · z=' + (Number.isFinite(z) ? z.toFixed(2) : '—') +
+                        ' · ' + (Number.isFinite(ratio) ? ratio.toFixed(2) + '×' : '—');
+                    item.appendChild(p);
+                });
+
+                if (event.window && event.window.start && event.window.end) {
+                    const windowText = document.createElement('p');
+                    windowText.className = 'alert-history-nearest';
+                    windowText.textContent = 'Ventana FFT: ' + formatHistoryTime(event.window.start) +
+                        ' → ' + formatHistoryTime(event.window.end);
+                    item.appendChild(windowText);
+                }
+
+                const link = document.createElement('a');
+                link.className = 'alert-history-usgs-link';
+                link.href = 'frecuencias.html';
+                link.textContent = 'Ver espectros →';
+                item.appendChild(link);
+                return item;
+            }
+
             function renderAlertHistory(data, quakeData) {
                 const list = document.getElementById('alertHistoryList');
                 const time = document.getElementById('alertHistoryTime');
@@ -1176,13 +1241,16 @@
                         : 'Sin avisos registrados';
                 }
                 if (counts) {
-                    counts.textContent = events.length + ' anomalía' + (events.length === 1 ? '' : 's') +
+                    const anomalyCount = events.filter(event => event.level !== 'espectral').length;
+                    const spectralCount = events.length - anomalyCount;
+                    counts.textContent = anomalyCount + ' anomalía' + (anomalyCount === 1 ? '' : 's') +
+                        (spectralCount ? ' · ' + spectralCount + ' espectral' + (spectralCount === 1 ? '' : 'es') : '') +
                         ' · ' + quakes.length + ' sismo' + (quakes.length === 1 ? '' : 's') + ' M≥6';
                 }
 
                 const entries = [];
                 events.forEach(event => entries.push({
-                    kind: 'anomaly',
+                    kind: event.level === 'espectral' ? 'spectral' : 'anomaly',
                     timestamp: Date.parse(event.timestamp),
                     event: event
                 }));
@@ -1210,6 +1278,11 @@
                     if (day && day !== lastDay) {
                         appendHistoryDay(list, entry.timestamp);
                         lastDay = day;
+                    }
+
+                    if (entry.kind === 'spectral') {
+                        list.appendChild(createSpectralHistoryItem(entry.event));
+                        return;
                     }
 
                     if (entry.kind === 'quake') {

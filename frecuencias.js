@@ -18,6 +18,11 @@
     const SERIES = [
         { id: 'realParticles', label: 'Partículas reales', unit: 'u', channel: 1, field: 'field1', color: '#36A2EB' },
         { id: 'imaginaryParticles', label: 'Partículas imaginarias', unit: 'u', channel: 1, field: 'field2', color: '#FF6384' },
+        { id: 'molecularPhysics', label: 'Física molecular', unit: 'u', channel: 1, field: 'field3', color: '#4BC0C0' },
+        { id: 'xCoord', label: 'Coord. x', unit: 'u', channel: 1, field: 'field4', color: '#FF9F40' },
+        { id: 'yCoord', label: 'Coord. y', unit: 'u', channel: 1, field: 'field5', color: '#9966FF' },
+        { id: 'zCoord', label: 'Coord. z', unit: 'u', channel: 1, field: 'field6', color: '#FFCD56' },
+        { id: 'angle', label: 'Ángulo', unit: '°', channel: 1, field: 'field7', color: '#C9CBCF' },
         { id: 'accelX', label: 'Aceleración X', unit: 'm/s²', channel: 2, field: '_ax', color: '#FF5733' },
         { id: 'accelY', label: 'Aceleración Y', unit: 'm/s²', channel: 2, field: '_ay', color: '#33FF57' },
         { id: 'accelZ', label: 'Aceleración Z', unit: 'm/s²', channel: 2, field: '_az', color: '#5733FF' },
@@ -177,12 +182,37 @@
         return { freqs: freqs, amps: amps, df: df, nyquist: 0.5 / SAMPLE_SECONDS };
     }
 
+    const SPECTRAL_Z = 4.5;
+    const SPECTRAL_RATIO = 2.5;
+
+    function spectralMetrics(freqs, amps, index) {
+        const low = Math.max(0, index - 25);
+        const high = Math.min(amps.length, index + 26);
+        const logValues = [];
+        const linearValues = [];
+        for (let i = low; i < high; i++) {
+            if (Math.abs(i - index) < 3) continue;
+            const value = amps[i];
+            if (!(value > 0)) continue;
+            logValues.push(Math.log10(value + 1e-12));
+            linearValues.push(value);
+        }
+        if (logValues.length < 8) return { z: 0, ratio: 0 };
+        const center = median(logValues);
+        const sigma = Math.max(1.4826 * median(logValues.map(value => Math.abs(value - center))), 1e-6);
+        return {
+            z: (Math.log10(amps[index] + 1e-12) - center) / sigma,
+            ratio: amps[index] / Math.max(median(linearValues), 1e-12)
+        };
+    }
+
     function dominantPeaks(freqs, amps, count) {
         const peaks = [];
         for (let i = 2; i < amps.length - 2; i++) {
             const value = amps[i];
             if (value > amps[i - 1] && value >= amps[i + 1] && value > 0) {
-                peaks.push({ frequency: freqs[i], amplitude: value });
+                const metrics = spectralMetrics(freqs, amps, i);
+                peaks.push({ frequency: freqs[i], amplitude: value, z: metrics.z, ratio: metrics.ratio });
             }
         }
         peaks.sort((a, b) => b.amplitude - a.amplitude);
@@ -193,6 +223,20 @@
             if (selected.length >= count) break;
         }
         return selected;
+    }
+
+    function significantPeaks(freqs, amps) {
+        const peaks = [];
+        for (let i = 2; i < amps.length - 2; i++) {
+            const value = amps[i];
+            if (!(value > amps[i - 1] && value >= amps[i + 1] && value > 0)) continue;
+            const metrics = spectralMetrics(freqs, amps, i);
+            if (metrics.z >= SPECTRAL_Z && metrics.ratio >= SPECTRAL_RATIO) {
+                peaks.push({ frequency: freqs[i], amplitude: value, z: metrics.z, ratio: metrics.ratio });
+            }
+        }
+        peaks.sort((a, b) => b.z - a.z);
+        return peaks.slice(0, 8);
     }
 
     function formatFrequency(value) {
@@ -226,15 +270,22 @@
         SERIES.forEach(cfg => {
             const wrapper = document.createElement('div');
             wrapper.className = 'chart-wrapper frequency-chart';
+            wrapper.dataset.chartId = cfg.id;
+            wrapper.title = 'Clic para ampliar el espectro';
+            wrapper.addEventListener('click', () => openChartModal(cfg.id, cfg.label + ' · amplitud espectral'), { passive: true });
             const label = document.createElement('div');
             label.className = 'chart-label';
-            label.textContent = cfg.label + ' · amplitud espectral';
+            label.textContent = cfg.label + ' · espectro';
             wrapper.appendChild(label);
             const canvas = document.createElement('canvas');
             canvas.id = 'freq-' + cfg.id;
             canvas.width = 500;
             canvas.height = 220;
             wrapper.appendChild(canvas);
+            const hint = document.createElement('span');
+            hint.className = 'expand-hint';
+            hint.textContent = '🔍 Ampliar';
+            wrapper.appendChild(hint);
             grid.appendChild(wrapper);
         });
     }
@@ -327,7 +378,7 @@
         table.className = 'frequency-table';
         const head = document.createElement('thead');
         const headRow = document.createElement('tr');
-        ['Variable', 'Frecuencia', 'Periodo', 'Amplitud'].forEach(text => {
+        ['Variable', 'Frecuencia', 'Periodo', 'Amplitud', 'z', 'Prominencia'].forEach(text => {
             const th = document.createElement('th');
             th.textContent = text;
             headRow.appendChild(th);
@@ -341,7 +392,7 @@
             if (!peaks.length) {
                 const row = document.createElement('tr');
                 const cell = document.createElement('td');
-                cell.colSpan = 4;
+                cell.colSpan = 6;
                 cell.textContent = result.cfg.label + ': sin picos espectrales';
                 row.appendChild(cell);
                 body.appendChild(row);
@@ -362,14 +413,75 @@
                 period.textContent = formatPeriod(peak.frequency);
                 const amplitude = document.createElement('td');
                 amplitude.textContent = formatAmplitude(peak.amplitude, result.cfg.unit);
+                const z = document.createElement('td');
+                z.textContent = Number.isFinite(peak.z) ? peak.z.toFixed(2) : '—';
+                const ratio = document.createElement('td');
+                ratio.textContent = Number.isFinite(peak.ratio) ? peak.ratio.toFixed(2) + '×' : '—';
                 row.appendChild(frequency);
                 row.appendChild(period);
                 row.appendChild(amplitude);
+                row.appendChild(z);
+                row.appendChild(ratio);
                 body.appendChild(row);
             });
         });
         table.appendChild(body);
         container.appendChild(table);
+    }
+
+    function renderAlerts(results) {
+        const container = document.getElementById('frequencyAlertsList');
+        if (!container) return;
+        container.innerHTML = '';
+        const alerts = [];
+        results.forEach(result => {
+            significantPeaks(result.spectrum.freqs, result.spectrum.amps).forEach(peak => {
+                alerts.push({
+                    label: result.cfg.label,
+                    unit: result.cfg.unit,
+                    frequency: peak.frequency,
+                    amplitude: peak.amplitude,
+                    z: peak.z,
+                    ratio: peak.ratio
+                });
+            });
+        });
+        alerts.sort((a, b) => b.z - a.z);
+
+        if (!alerts.length) {
+            const empty = document.createElement('p');
+            empty.className = 'frequency-empty';
+            empty.textContent = 'Sin avisos espectrales en la ventana analizada.';
+            container.appendChild(empty);
+            return;
+        }
+
+        const summary = document.createElement('p');
+        summary.className = 'frequency-note';
+        summary.textContent = (alerts.length === 1
+            ? '1 pico espectral por encima del umbral local'
+            : alerts.length + ' picos espectrales por encima del umbral local') +
+            ' (|z| ≥ ' + SPECTRAL_Z + ' y prominencia ≥ ' + SPECTRAL_RATIO +
+            '×). Es una alerta descriptiva, no una predicción.';
+        container.appendChild(summary);
+
+        alerts.slice(0, 8).forEach(alert => {
+            const item = document.createElement('div');
+            item.className = 'frequency-alert';
+            const badge = document.createElement('span');
+            badge.className = 'frequency-alert-badge';
+            badge.textContent = '⚠️ Aviso espectral';
+            const title = document.createElement('strong');
+            title.textContent = alert.label;
+            const detail = document.createElement('span');
+            detail.textContent = formatFrequency(alert.frequency) + ' · ' + formatPeriod(alert.frequency) +
+                ' · ' + formatAmplitude(alert.amplitude, alert.unit) +
+                ' · z=' + alert.z.toFixed(2) + ' · ' + alert.ratio.toFixed(2) + '×';
+            item.appendChild(badge);
+            item.appendChild(title);
+            item.appendChild(detail);
+            container.appendChild(item);
+        });
     }
 
     function renderMeta(info) {
@@ -452,6 +564,7 @@
 
             if (!results.length) throw new Error('no se pudo calcular el espectro');
             renderTable(results);
+            renderAlerts(results);
             renderMeta({
                 n: FFT_SIZE,
                 sampleSeconds: SAMPLE_SECONDS,
@@ -468,10 +581,66 @@
         }
     }
 
+    function closeChartModal() {
+        const modal = document.getElementById('chartModal');
+        const canvas = document.getElementById('modalCanvas');
+        if (canvas && canvas._chart) {
+            canvas._chart.destroy();
+            canvas._chart = null;
+        }
+        if (modal) modal.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    function openChartModal(chartId, title) {
+        const source = chartInstances[chartId];
+        if (!source) return;
+        const modal = document.getElementById('chartModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalCanvas = document.getElementById('modalCanvas');
+        if (!modal || !modalTitle || !modalCanvas) return;
+        if (modalCanvas._chart) {
+            modalCanvas._chart.destroy();
+            modalCanvas._chart = null;
+        }
+        modalTitle.textContent = title;
+        modalCanvas._chart = new Chart(modalCanvas.getContext('2d'), {
+            type: source.config.type,
+            data: JSON.parse(JSON.stringify(source.data)),
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                animation: { duration: 0 },
+                parsing: source.options.parsing,
+                interaction: source.options.interaction,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: source.options.plugins ? source.options.plugins.tooltip : undefined
+                },
+                scales: source.options.scales
+            }
+        });
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
     function init() {
         buildWrappers();
         update();
         setInterval(update, 300000);
+
+        const closeButton = document.getElementById('modalCloseBtn');
+        const modal = document.getElementById('chartModal');
+        if (closeButton) closeButton.addEventListener('click', event => {
+            event.stopPropagation();
+            closeChartModal();
+        });
+        if (modal) modal.addEventListener('click', event => {
+            if (event.target === modal) closeChartModal();
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') closeChartModal();
+        });
     }
 
     if (document.readyState === 'loading') {

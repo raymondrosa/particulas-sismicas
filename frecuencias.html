@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
     <meta name="description" content="Análisis de frecuencias del Observatorio Internacional de Partículas del TOA: espectros FFT de partículas reales, imaginarias y aceleración.">
     <title>Frecuencias · Observatorio Internacional de Partículas del TOA</title>
-    <link rel="stylesheet" href="styles.css?v=7">
+    <link rel="stylesheet" href="styles.css?v=10">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
-    <script src="frecuencias.js" defer></script>
+    <script src="frecuencias.js?v=2" defer></script>
 </head>
 <body class="frequency-page-body">
 
@@ -40,7 +40,7 @@
 
     <main class="frequency-page">
         <h2 class="section-title" id="frecuencias">Análisis de frecuencias</h2>
-        <p class="page-note">Espectros de amplitud calculados con FFT sobre las últimas muestras del sensor. Se remuestrea a intervalos uniformes de 2 minutos, se elimina la tendencia lineal y se aplica una ventana Hann. El rango mostrado son frecuencias bajas en mHz (periodos de minutos a días); no es la banda sísmica de Hz. 1 mHz = 0.001 Hz. Los huecos se interpolan linealmente y la cobertura se indica arriba.</p>
+        <p class="page-note">Espectros de amplitud calculados con FFT para las 11 series del observatorio (partículas, molecular, coordenadas, ángulo y aceleración). Se remuestrea a intervalos uniformes de 2 minutos, se elimina la tendencia lineal y se aplica una ventana Hann. El rango mostrado son frecuencias bajas en mHz (periodos de minutos a días); no es la banda sísmica de Hz. 1 mHz = 0.001 Hz. Los huecos se interpolan linealmente y la cobertura se indica arriba.</p>
 
         <div class="frequency-meta" id="frequencyMeta">
             <div class="frequency-stat"><span>Muestras FFT</span><strong>4096</strong></div>
@@ -48,6 +48,14 @@
             <div class="frequency-stat"><span>Resolución</span><strong>≈ 0.002 mHz</strong></div>
             <div class="frequency-stat"><span>Nyquist</span><strong>4.17 mHz</strong></div>
         </div>
+
+        <section class="frequency-alerts" aria-labelledby="frequencyAlertsTitle">
+            <h3 id="frequencyAlertsTitle">Avisos espectrales</h3>
+            <p class="frequency-note">Picos locales que superan el fondo espectral de su entorno (|z| ≥ 4.5 y prominencia ≥ 2.5×). Son avisos descriptivos de la ventana analizada, no una predicción sísmica. También se registran en el historial como eventos espectrales.</p>
+            <div class="frequency-alert-list" id="frequencyAlertsList">
+                <p class="frequency-empty">Calculando avisos espectrales…</p>
+            </div>
+        </section>
 
         <div class="charts-grid" id="frequencyCharts"></div>
 
@@ -66,6 +74,16 @@
         <a href="graficas.html">Abrir gráficas →</a>
         <a href="metodologia.html">Ver metodología →</a>
         <a href="index.html">Ir al inicio →</a>
+    </div>
+
+    <div class="modal-overlay" id="chartModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Espectro</h2>
+                <button class="modal-close" id="modalCloseBtn" aria-label="Cerrar">&times;</button>
+            </div>
+            <canvas id="modalCanvas"></canvas>
+        </div>
     </div>
 
     <div class="footer">

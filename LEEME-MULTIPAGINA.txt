@@ -22,7 +22,7 @@ ESTRUCTURA NUEVA
 ----------------
 - index.html: guía general, estado, avisos, historial y datos en vivo.
 - graficas.html: gráficas individuales con escala propia y sismos.
-- frecuencias.html: espectros FFT de partículas y aceleración.
+- frecuencias.html: espectros FFT de las 11 series del sensor.
 - frecuencias.js: cálculo FFT, remuestreo, picos y gráficas espectrales.
 - mapa.html: mapa mundial genérico con los sismos M≥6 de los últimos 7 días.
 - mapa.js: lógica del mapa, marcadores, lista y detalles.
@@ -114,8 +114,9 @@ HISTORIAL COMBINADO
   más recientes primero.
 - Cada anomalía indica el sismo más cercano y el tiempo de diferencia.
 - Cada sismo indica la anomalía más cercana y enlace a USGS.
-- Los avisos siguen siendo solo de partículas reales, imaginarias y
-  aceleración; la física molecular se excluye del historial.
+- Los avisos temporales siguen siendo solo de partículas reales,
+  imaginarias y aceleración; la física molecular se excluye de esos avisos.
+  Los avisos espectrales pueden incluir cualquier serie analizada.
 
 
 CONFIRMACIÓN DE PICOS
@@ -160,8 +161,9 @@ HISTORIAL MÁS RECIENTE
 
 ANÁLISIS DE FRECUENCIAS
 -----------------------
-- La página frecuencias.html calcula la FFT de partículas reales,
-  imaginarias y aceleración X/Y/Z/resultante.
+- La página frecuencias.html calcula la FFT de las 11 series:
+  partículas reales, imaginarias, molecular, coordenadas X/Y/Z, ángulo y
+  aceleración X/Y/Z/resultante.
 - Remuestrea a 2 minutos, elimina tendencia lineal, aplica ventana Hann
   y usa 4096 muestras (ventana aproximada de 5.7 días).
 - Muestra la amplitud contra frecuencia en escala logarítmica y una tabla
@@ -169,3 +171,22 @@ ANÁLISIS DE FRECUENCIAS
 - Rango: frecuencias bajas en mHz (periodos de minutos a días), no la banda
   sísmica de Hz. 1 mHz = 0.001 Hz. La resolución es aproximadamente 0.002 mHz.
 - Los resultados son descriptivos; no son una predicción sísmica.
+
+
+AVISOS ESPECTRALES
+------------------
+- La página de frecuencias incluye una sección de avisos espectrales.
+- Marca un pico local si supera el fondo de su entorno con |z| ≥ 4.5 y
+  prominencia ≥ 2.5×.
+- Es una descripción de la ventana analizada, no una predicción sísmica.
+- Cada espectro se puede ampliar haciendo clic en la gráfica.
+
+
+AMPLIAR ESPECTROS
+-----------------
+- Clic en cualquier espectro para abrirlo en grande.
+- Los avisos espectrales aparecen en la propia página de frecuencias y también
+  se registran en el historial.
+- Se exige |z| >= 4.5 frente al fondo local y prominencia >= 2.5x.
+- Son avisos descriptivos de la ventana analizada y se agregan al historial
+  como eventos de tipo espectral, separados de las anomalías temporales.
