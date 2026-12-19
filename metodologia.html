@@ -67,8 +67,8 @@
                 <h3>2. Ventanas de análisis</h3>
                 <p>Para cada variable se definen:</p>
                 <div class="formula">
-                    R<sub>t</sub> = últimas 240 muestras ≈ 1 h<br>
-                    B<sub>t</sub> = 1200 muestras anteriores ≈ 5 h
+                    R<sub>t</sub> = últimas 240 muestras ≈ 6 h con el muestreo actual<br>
+                    B<sub>t</sub> = 1200 muestras anteriores ≈ 30 h con el muestreo actual
                 </div>
                 <p>Se requieren al menos 120 muestras recientes y 90 de línea base. Si falta una variable esencial, la evaluación se marca como parcial y no se clasifica como estable.</p>
             </article>
@@ -97,10 +97,11 @@
                         <tr><td>Vigilancia</td><td>|Δ| ≥ δ<sub>min</sub> y 4.5 ≤ |z<sub>R</sub>| &lt; 6</td></tr>
                         <tr><td>Anomalía puntual*</td><td>|x<sub>t</sub> − m<sub>B</sub>| ≥ δ<sub>min</sub> y |z<sub>t</sub>| ≥ 10</td></tr>
                         <tr><td>Anomalía puntual de partículas reales*</td><td>cambio ≥ 10 % de |m<sub>B</sub>| y |z<sub>t</sub>| ≥ 5.5</td></tr>
+                                <tr><td>Anomalía puntual de partículas imaginarias*</td><td>cambio ≥ 4 % de |m<sub>B</sub>| y |z<sub>t</sub>| ≥ 4.5</td></tr>
                     </tbody>
                 </table>
                 <p>* La anomalía puntual se evalúa solo si la variable no cumple antes el criterio de fuerte o vigilancia.</p>
-                <p>Valores de referencia: partículas, <var>s</var><sub>min</sub> = 15 u y <var>δ</var><sub>min</sub> = 20 u; aceleración X/Y/Z, 0.05 m/s² y 0.15 m/s²; resultante referida a g_PR, 0.03 m/s² y 0.10 m/s².</p>
+                <p>Valores de referencia: partículas reales, <var>s</var><sub>min</sub> = 15 u y <var>δ</var><sub>min</sub> = 20 u; partículas imaginarias, <var>s</var><sub>min</sub> = 5 u y <var>δ</var><sub>min</sub> = 20 u; aceleración X/Y/Z, 0.05 m/s² y 0.15 m/s²; resultante referida a g_PR, 0.03 m/s² y 0.10 m/s².</p>
             </article>
 
             <article class="method-card">

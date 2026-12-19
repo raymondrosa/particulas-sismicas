@@ -190,3 +190,16 @@ AMPLIAR ESPECTROS
 - Se exige |z| >= 4.5 frente al fondo local y prominencia >= 2.5x.
 - Son avisos descriptivos de la ventana analizada y se agregan al historial
   como eventos de tipo espectral, separados de las anomalías temporales.
+
+
+AJUSTE DE UMBRAL DE IMAGINARIAS
+-------------------------------
+- La MAD real de partículas imaginarias es ~1 u, pero se usaba un piso
+  de 15 u, que hacía que un aumento de 20-25 u pareciera z ~1.5.
+- Se cambió el piso a 5 u y se añadió pico de imaginarias:
+  cambio >= 4 % y |z| >= 4.5, con confirmación de 2 de 3 muestras.
+- El evento del 13-dic-2026 04:10 UTC ahora cumple el criterio de pico.
+- El M7.1 de Hokkaido del 18-dic-2026 no mostró un aumento sostenido previo
+  de partículas imaginarias en la ventana analizada; no se fuerza un aviso.
+- Las ventanas 240/1200 muestras equivalen a ~6 h/~30 h con el muestreo
+  actual (~1.5 min), no a 1 h/5 h.

@@ -725,8 +725,8 @@
             // No es una predicción ni una alerta oficial.
             // ============================================================
             const TREND = {
-                recentPoints: 240,      // ~1 hora con muestreo de ~15 s
-                baselinePoints: 1200,   // ~5 horas previas de referencia
+                recentPoints: 240,      // ~6 h con el muestreo actual (~1.5 min)
+                baselinePoints: 1200,   // ~30 h previas de referencia con el muestreo actual
                 minBaselinePoints: 90,
                 minRecentPoints: 120,
                 zWatch: 4.5,
@@ -736,7 +736,7 @@
                 groups: { realParticles: 'particulas', imaginaryParticles: 'particulas', accelX: 'aceleracion', accelY: 'aceleracion', accelZ: 'aceleracion', accelResult: 'aceleracion' },
                 series: {
                     realParticles: { minSigma: 15, minDelta: 20, unit: 'u', spikeZ: 5.5, minRelative: 0.10 },
-                    imaginaryParticles: { minSigma: 15, minDelta: 20, unit: 'u' },
+                    imaginaryParticles: { minSigma: 5, minDelta: 20, unit: 'u', spikeZ: 4.5, minRelative: 0.04 },
                     accelX: { minSigma: 0.05, minDelta: 0.15, unit: 'm/s²' },
                     accelY: { minSigma: 0.05, minDelta: 0.15, unit: 'm/s²' },
                     accelZ: { minSigma: 0.05, minDelta: 0.15, unit: 'm/s²' },

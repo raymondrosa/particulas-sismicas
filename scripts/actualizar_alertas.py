@@ -40,7 +40,7 @@ CHANNELS = {
 
 SERIES = [
     ("ch1", "field1", "Partículas reales", "u", "particulas", 15.0, 20.0),
-    ("ch1", "field2", "Partículas imaginarias", "u", "particulas", 15.0, 20.0),
+    ("ch1", "field2", "Partículas imaginarias", "u", "particulas", 5.0, 20.0),
     ("ch2", "_ax", "Aceleración X", "m/s²", "aceleracion", 0.05, 0.15),
     ("ch2", "_ay", "Aceleración Y", "m/s²", "aceleracion", 0.05, 0.15),
     ("ch2", "_az", "Aceleración Z", "m/s²", "aceleracion", 0.05, 0.15),
@@ -66,6 +66,7 @@ SCAN_HOURS = 6  # ventana de respaldo para cubrir retrasos del workflow
 # (umbral z de pico, cambio relativo mínimo respecto a la línea base)
 SPIKE_RULES = {
     "Partículas reales": (5.5, 0.10),
+    "Partículas imaginarias": (4.5, 0.04),
 }
 SPIKE_CONFIRM_SAMPLES = 3   # revisar las últimas 3 muestras
 SPIKE_CONFIRM_REQUIRED = 2  # exigir al menos 2 muestras con pico
