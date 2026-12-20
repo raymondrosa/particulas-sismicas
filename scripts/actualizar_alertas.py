@@ -314,6 +314,8 @@ def direction_of(items):
 
 
 def event_is_molecular_only(event):
+    if event.get("level") == "espectral":
+        return False
     groups = event.get("groups") or []
     variables = event.get("variables") or []
     groups_only = bool(groups) and all(group == "molecular" for group in groups)

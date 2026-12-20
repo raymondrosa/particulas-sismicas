@@ -79,7 +79,6 @@
         return groups.includes(cfg.group);
     }
 
-    let visualPeaksEnabled = true;
     const chartInstances = {};
     let combinedChart = null;
     let seismicChart = null;
@@ -301,8 +300,8 @@
         let highCount = 0;
         let lowCount = 0;
         for (const candidate of candidates) {
-            if (candidate.type === 'high' && highCount >= 8) continue;
-            if (candidate.type === 'low' && lowCount >= 8) continue;
+            if (candidate.type === 'high' && highCount >= 6) continue;
+            if (candidate.type === 'low' && lowCount >= 6) continue;
             let tooClose = false;
             selected.forEach((_, index) => {
                 if (Math.abs(index - candidate.index) < 3) tooClose = true;
@@ -339,24 +338,8 @@
             pointHitRadius: 8,
             fill: false,
             tension: 0,
-            hidden: !visualPeaksEnabled
+            hidden: false
         };
-    }
-
-    function setVisualPeaksEnabled(enabled) {
-        visualPeaksEnabled = enabled;
-        Object.keys(chartInstances).forEach(id => {
-            const chart = chartInstances[id];
-            if (chart && chart.data && chart.data.datasets[1]) {
-                chart.data.datasets[1].hidden = !enabled;
-                chart.update('none');
-            }
-        });
-        const modalCanvas = document.getElementById('modalCanvas');
-        if (modalCanvas && modalCanvas._chart && modalCanvas._chart.data.datasets[1]) {
-            modalCanvas._chart.data.datasets[1].hidden = !enabled;
-            modalCanvas._chart.update('none');
-        }
     }
 
     function individualOptions(lines) {
@@ -437,7 +420,7 @@
                 chart.data.datasets[1].data = visual.data;
                 chart.data.datasets[1].pointBackgroundColor = visual.pointBackgroundColor;
                 chart.data.datasets[1].pointRadius = visual.pointRadius;
-                chart.data.datasets[1].hidden = !visualPeaksEnabled;
+                chart.data.datasets[1].hidden = false;
             }
             chart.options.plugins.alertLines = { lines: lines };
             chart.update('none');
@@ -869,12 +852,6 @@
         setInterval(updateChartsData, 20000);
         setInterval(updateSeismic, 300000);
         setInterval(loadHistory, 600000);
-
-        const visualToggle = document.getElementById('visualPeaksToggle');
-        if (visualToggle) {
-            visualPeaksEnabled = visualToggle.checked;
-            visualToggle.addEventListener('change', () => setVisualPeaksEnabled(visualToggle.checked));
-        }
 
         const closeButton = document.getElementById('modalCloseBtn');
         const modal = document.getElementById('chartModal');

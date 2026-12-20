@@ -1,7 +1,91 @@
 {
   "version": 1,
-  "updated_at": "2026-12-10T01:28:24.012888Z",
+  "updated_at": "2026-12-20T23:12:01.166958Z",
   "events": [
+    {
+      "id": "20261215T073452Z-pico",
+      "timestamp": "2026-12-15T07:34:52Z",
+      "level": "pico",
+      "direction": "up",
+      "groups": [
+        "particulas"
+      ],
+      "variables": [
+        {
+          "label": "Partículas imaginarias",
+          "state": "spike",
+          "group": "particulas",
+          "unit": "u",
+          "delta": 23.0,
+          "z": 4.6,
+          "baseline": 533.0,
+          "sigma": 5.0,
+          "minDelta": 20.0,
+          "zThreshold": 4.5,
+          "recentMedian": 551.0,
+          "lastValue": 556.0,
+          "relative": 0.0432,
+          "direction": "up"
+        }
+      ],
+      "reconstructed": true
+    },
+    {
+      "id": "20261215T035933Z-pico",
+      "timestamp": "2026-12-15T03:59:33Z",
+      "level": "pico",
+      "direction": "up",
+      "groups": [
+        "particulas"
+      ],
+      "variables": [
+        {
+          "label": "Partículas imaginarias",
+          "state": "spike",
+          "group": "particulas",
+          "unit": "u",
+          "delta": 23.0,
+          "z": 4.6,
+          "baseline": 532.0,
+          "sigma": 5.0,
+          "minDelta": 20.0,
+          "zThreshold": 4.5,
+          "recentMedian": 534.0,
+          "lastValue": 555.0,
+          "relative": 0.0432,
+          "direction": "up"
+        }
+      ],
+      "reconstructed": true
+    },
+    {
+      "id": "20261213T040858Z-pico",
+      "timestamp": "2026-12-13T04:08:58Z",
+      "level": "pico",
+      "direction": "up",
+      "groups": [
+        "particulas"
+      ],
+      "variables": [
+        {
+          "label": "Partículas imaginarias",
+          "state": "spike",
+          "group": "particulas",
+          "unit": "u",
+          "delta": 23.0,
+          "z": 4.6,
+          "baseline": 532.0,
+          "sigma": 5.0,
+          "minDelta": 20.0,
+          "zThreshold": 4.5,
+          "recentMedian": 534.0,
+          "lastValue": 555.0,
+          "relative": 0.0432,
+          "direction": "up"
+        }
+      ],
+      "reconstructed": true
+    },
     {
       "id": "20261210T011534Z-pico",
       "timestamp": "2026-12-10T01:15:34Z",

@@ -69,7 +69,7 @@
             <span class="alert-history-time" id="alertHistoryTime"></span>
             <span class="alert-history-check" id="alertHistoryCheck"></span>
         </div>
-        <p class="alert-history-note">Línea de tiempo experimental que combina anomalías de partículas/aceleración con los sismos M≥6.0 de USGS de los últimos 7 días. La física molecular se muestra en su gráfica como referencia, pero no genera avisos. Los picos requieren confirmación en al menos 2 de las últimas 3 muestras; una muestra aislada del sensor no genera aviso. Un pico visual no siempre es un aviso: cada gráfica usa su propia escala y el aviso solo se registra al superar el umbral estadístico. Los puntos violetas de la capa de picos visuales no son avisos del historial. Los avisos espectrales se registran como un tipo de evento separado, con frecuencia, periodo y significancia. Todo en UTC.</p>
+        <p class="alert-history-note">Línea de tiempo experimental que combina anomalías de partículas/aceleración con los sismos M≥6.0 de USGS de los últimos 7 días. La física molecular se muestra en su gráfica como referencia, pero no genera avisos. Los picos requieren confirmación en al menos 2 de las últimas 3 muestras; una muestra aislada del sensor no genera aviso. Un pico visual no siempre es un aviso: cada gráfica usa su propia escala y el aviso solo se registra al superar el umbral estadístico. Los puntos violetas de la capa de picos visuales no son avisos del historial. Los avisos espectrales se registran como un tipo de evento separado, con frecuencia, periodo y significancia. Los eventos recuperados del pasado se marcan como reconstruidos. Todo en UTC.</p>
         <div class="alert-history-toolbar">
             <div class="history-legend" aria-label="Leyenda del historial">
                 <span><i class="history-dot anomaly"></i> Anomalías</span>
@@ -1313,6 +1313,13 @@
                     summary.className = 'alert-history-summary';
                     summary.textContent = (event.level === 'pico' ? 'Anomalía ' + direction : 'Variación ' + direction) + (summarize ? ' en ' + summarize : '') + '.';
                     item.appendChild(summary);
+
+                    if (event.reconstructed) {
+                        const rec = document.createElement('p');
+                        rec.className = 'alert-history-nearest';
+                        rec.textContent = 'Reconstruido retrospectivamente con los datos históricos.';
+                        item.appendChild(rec);
+                    }
 
                     const nearest = findNearestQuake(entry.timestamp);
                     if (nearest) {
