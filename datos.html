@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <meta name="description" content="Datos en tiempo real del Observatorio Internacional de Partículas del TOA: partículas, coordenadas, ángulo y aceleración.">
+    <title>Datos en tiempo real · Observatorio Internacional de Partículas del TOA</title>
+    <link rel="stylesheet" href="styles.css?v=11">
+    <script src="datos.js" defer></script>
+</head>
+<body class="data-page-body">
+
+    <div class="header-container">
+        <div class="header-row">
+            <img src="logo.jpg" alt="Logo Observatorio Internacional de Partículas del TOA" class="logo" loading="lazy" width="130" height="auto" decoding="async">
+            <div class="header-copy">
+                <p class="header-kicker">International TOA Particle Observatory</p>
+                <h1>Observatorio de Partículas del TOA</h1>
+                <p class="header-subtitle">Datos en tiempo real · partículas, coordenadas, ángulo y aceleración · UTC</p>
+            </div>
+            <div class="status">
+                <span class="status-circle" style="background-color: #22D3EE;"></span>
+                <span id="datosStatus">Cargando datos…</span>
+            </div>
+        </div>
+    </div>
+
+    <nav class="section-nav" aria-label="Secciones del sitio">
+        <a href="index.html">Inicio</a>
+        <a href="historial.html">Historial</a>
+        <a href="datos.html" aria-current="page">Datos</a>
+        <a href="graficas.html">Gráficas</a>
+        <a href="frecuencias.html">Frecuencias</a>
+        <a href="mapa.html?v=4">Mapa</a>
+        <a href="metodologia.html">Metodología</a>
+        <a href="index.html#donativos">Donativos</a>
+    </nav>
+
+    <main>
+        <h2 class="section-title" id="datos">Datos en tiempo real</h2>
+        <p class="page-note">Últimas muestras de los canales de ThingSpeak. Aceleración X, Y y Z con cero operacional; resultante referida a la gravedad media de Puerto Rico (g_PR = 9.78 m/s²). Los valores de aceleración se muestran a 4 decimales.</p>
+        <div class="data-container" id="dataContainer">
+            <div class="data" id="realParticles">🔬 Partículas Reales: ⏳</div>
+            <div class="data" id="imaginaryParticles">🌀 Partículas Imag.: ⏳</div>
+            <div class="data" id="molecularPhysics">🧪 Física Molecular: ⏳</div>
+            <div class="data" id="x">📍 Coord. x: ⏳</div>
+            <div class="data" id="y">📍 Coord. y: ⏳</div>
+            <div class="data" id="z">📍 Coord. z: ⏳</div>
+            <div class="data" id="angle">📐 Ángulo: ⏳</div>
+            <div class="data" id="accelX">⬆ Acel. X (cero op.): ⏳</div>
+            <div class="data" id="accelY">⬆ Acel. Y (cero op.): ⏳</div>
+            <div class="data" id="accelZ">⬆ Acel. Z (cero op.): ⏳</div>
+            <div class="data" id="accelResult">📊 Acel. result. (g_PR): ⏳</div>
+            <div class="data" id="earthquakeCount">🌍 Sismos M≥6: ⏳</div>
+        </div>
+    </main>
+
+    <div class="page-cta">
+        <h2>Más información</h2>
+        <p>Consulta las gráficas, el historial de avisos y el análisis de frecuencias.</p>
+        <a href="graficas.html">Abrir gráficas →</a>
+        <a href="historial.html">Ver historial →</a>
+        <a href="index.html">Ir al inicio →</a>
+    </div>
+
+    <div class="footer">
+        <strong>CC-SA Prof. Raymond Rosa Ávila</strong> &bull; Observatorio Internacional de Partículas del TOA &bull; 2026
+    </div>
+
+</body>
+</html>

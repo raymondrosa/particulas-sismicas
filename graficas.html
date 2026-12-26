@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
     <meta name="description" content="Panel de gráficas del Observatorio Internacional de Partículas del TOA: series individuales con escala propia y sismicidad M≥6.">
     <title>Gráficas · Observatorio Internacional de Partículas del TOA</title>
-    <link rel="stylesheet" href="styles.css?v=10">
+    <link rel="stylesheet" href="styles.css?v=11">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/moment@2.29.4/moment.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-moment@1.0.1/dist/chartjs-adapter-moment.min.js" defer></script>
-    <script src="graficas.js?v=6" defer></script>
+    <script src="graficas.js?v=7" defer></script>
 </head>
 <body class="charts-page">
 
@@ -30,9 +30,8 @@
 
     <nav class="section-nav" aria-label="Secciones del sitio">
         <a href="index.html">Inicio</a>
-        <a href="index.html#trendPanel">Estado</a>
-        <a href="index.html#alertHistory">Historial</a>
-        <a href="index.html#datos">Datos</a>
+        <a href="historial.html">Historial</a>
+        <a href="datos.html">Datos</a>
         <a href="graficas.html" aria-current="page">Gráficas</a>
         <a href="frecuencias.html">Frecuencias</a>
         <a href="mapa.html?v=4">Mapa</a>
@@ -42,10 +41,7 @@
 
     <main>
         <h2 class="section-title" id="graficas">Gráficas de las últimas horas</h2>
-        <p class="page-note">Series individuales, cada una con su propia escala, y sismicidad global M≥6.0. Aceleración X, Y y Z con cero operacional; resultante referida a la gravedad media de Puerto Rico. Todos los horarios están en UTC. Clic en cualquier gráfica para ampliarla; las líneas y puntos naranjas/rojos marcan anomalías del historial. Los puntos ámbar y azul son solo el máximo y el mínimo de cada serie; los violetas son los picos visuales locales más significativos y se muestran siempre. Ninguno de ellos es un aviso. Cada gráfica ajusta su propio eje Y, así que un cambio visual puede parecer grande sin superar el umbral estadístico.</p>
-        <div class="chart-tools">
-            <span class="visual-peaks-note"><i class="visual-peaks-dot"></i> Picos visuales destacados: máximos y mínimos locales · no son avisos</span>
-        </div>
+        <p class="page-note">Series individuales, cada una con su propia escala, y sismicidad global M≥6.0. Aceleración X, Y y Z con cero operacional; resultante referida a la gravedad media de Puerto Rico. Todos los horarios están en UTC. Clic en cualquier gráfica para ampliarla; las líneas y puntos naranjas/rojos marcan anomalías del historial. Los puntos ámbar y azul son solo el máximo y el mínimo global de cada serie, y no son avisos. Cada gráfica ajusta su propio eje Y, así que un cambio visual puede parecer grande sin superar el umbral estadístico.</p>
         <div class="charts-grid" id="chartsGrid"></div>
     </main>
 
@@ -54,6 +50,8 @@
         <p>Estado del monitoreo, avisos recientes y datos generales de la estación.</p>
         <a href="mapa.html?v=4">Ver mapa sísmico →</a>
         <a href="frecuencias.html">Ver frecuencias →</a>
+        <a href="historial.html">Ver historial →</a>
+        <a href="datos.html">Ver datos →</a>
         <a href="index.html">Ir al inicio →</a>
     </div>
 

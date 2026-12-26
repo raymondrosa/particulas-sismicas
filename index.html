@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
     <title>Observatorio Internacional de Partículas del TOA</title>
-    <link rel="stylesheet" href="styles.css?v=10">
+    <link rel="stylesheet" href="styles.css?v=11">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/moment@2.29.4/moment.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-moment@1.0.1/dist/chartjs-adapter-moment.min.js" defer></script>
@@ -34,9 +34,8 @@
 
     <nav class="section-nav" aria-label="Secciones del sitio">
         <a href="index.html" aria-current="page">Inicio</a>
-        <a href="index.html#trendPanel">Estado</a>
-        <a href="index.html#alertHistory">Historial</a>
-        <a href="index.html#datos">Datos</a>
+        <a href="historial.html">Historial</a>
+        <a href="datos.html">Datos</a>
         <a href="graficas.html">Gráficas</a>
         <a href="frecuencias.html">Frecuencias</a>
         <a href="mapa.html?v=4">Mapa</a>
@@ -62,49 +61,21 @@
     <p class="sr-only" id="trendLive" aria-live="polite"></p>
 
     <!-- ============ HISTORIAL DE AVISOS ============ -->
-    <section class="alert-history" id="alertHistory" aria-labelledby="alertHistoryTitle">
-        <div class="alert-history-head">
-            <h2 id="alertHistoryTitle">Historial de avisos y sismos</h2>
-            <span class="alert-history-counts" id="alertHistoryCounts"></span>
-            <span class="alert-history-time" id="alertHistoryTime"></span>
-            <span class="alert-history-check" id="alertHistoryCheck"></span>
-        </div>
-        <p class="alert-history-note">Línea de tiempo experimental que combina anomalías de partículas/aceleración con los sismos M≥6.0 de USGS de los últimos 7 días. La física molecular se muestra en su gráfica como referencia, pero no genera avisos. Los picos requieren confirmación en al menos 2 de las últimas 3 muestras; una muestra aislada del sensor no genera aviso. Un pico visual no siempre es un aviso: cada gráfica usa su propia escala y el aviso solo se registra al superar el umbral estadístico. Los puntos violetas de la capa de picos visuales no son avisos del historial. Los avisos espectrales se registran como un tipo de evento separado, con frecuencia, periodo y significancia. Los eventos recuperados del pasado se marcan como reconstruidos. Todo en UTC.</p>
-        <div class="alert-history-toolbar">
-            <div class="history-legend" aria-label="Leyenda del historial">
-                <span><i class="history-dot anomaly"></i> Anomalías</span>
-                <span><i class="history-dot quake"></i> Sismos M≥6</span>
-            </div>
-            <div class="history-sort" role="group" aria-label="Orden del historial">
-                <button type="button" id="historySortAsc">Orden cronológico</button>
-                <button type="button" id="historySortDesc" class="active">Más recientes</button>
-            </div>
-        </div>
-        <ul class="alert-history-list" id="alertHistoryList" aria-live="polite">
-            <li class="alert-history-empty">Cargando historial…</li>
-        </ul>
-        <p class="alert-history-foot">El historial registra anomalías y sismos; su lectura es un pronóstico experimental.</p>
+    <section class="page-cta" aria-labelledby="historialCtaTitle">
+        <h2 id="historialCtaTitle">Historial de avisos y sismos</h2>
+        <p>Anomalías confirmadas, avisos espectrales, picos de una muestra y sismos M≥6 en una línea de tiempo UTC.</p>
+        <a href="historial.html">Ver historial →</a>
     </section>
 
-    <h2 class="section-title" id="datos">Datos en tiempo real</h2>
-    <div class="data-container" id="dataContainer">
-        <div class="data" id="realParticles">🔬 Partículas Reales: ⏳</div>
-        <div class="data" id="imaginaryParticles">🌀 Partículas Imag.: ⏳</div>
-        <div class="data" id="molecularPhysics">🧪 Física Molecular: ⏳</div>
-        <div class="data" id="x">📍 Coord. x: ⏳</div>
-        <div class="data" id="y">📍 Coord. y: ⏳</div>
-        <div class="data" id="z">📍 Coord. z: ⏳</div>
-        <div class="data" id="angle">📐 Ángulo: ⏳</div>
-        <div class="data" id="accelX">⬆ Acel. X (cero op.): ⏳</div>
-        <div class="data" id="accelY">⬆ Acel. Y (cero op.): ⏳</div>
-        <div class="data" id="accelZ">⬆ Acel. Z (cero op.): ⏳</div>
-        <div class="data" id="accelResult">📊 Acel. result. (g_PR): ⏳</div>
-        <div class="data" id="earthquakeCount">🌍 Sismos M≥6: ⏳</div>
-    </div>
+    <section class="page-cta" aria-labelledby="datosCtaTitle">
+        <h2 id="datosCtaTitle">Datos en tiempo real</h2>
+        <p>Últimas mediciones de partículas, coordenadas, ángulo y aceleración.</p>
+        <a href="datos.html">Ver datos →</a>
+    </section>
 
     <section class="page-cta" aria-labelledby="graficasCtaTitle">
         <h2 id="graficasCtaTitle">Gráficas del observatorio</h2>
-        <p>Panel completo con las series individuales, la vista multivariable normalizada y la sismicidad M≥6 registrada por USGS. Todos los horarios están en UTC.</p>
+        <p>Panel completo con las series individuales, cada una con su propia escala, y la sismicidad M≥6 registrada por USGS. Todos los horarios están en UTC.</p>
         <a href="graficas.html">Abrir panel de gráficas →</a>
         <a href="mapa.html?v=4">Ver mapa sísmico →</a>
         <a href="frecuencias.html">Ver frecuencias →</a>

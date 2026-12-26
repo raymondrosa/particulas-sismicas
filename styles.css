@@ -2195,3 +2195,72 @@ body {
 .alert-history-item.spectral .alert-history-level {
     color: #E9D5FF;
 }
+
+
+/* ===== PICOS DE UNA MUESTRA ===== */
+.single-peaks {
+    max-width: 1400px;
+    margin: 0 auto 16px;
+    padding: 14px 18px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(192, 132, 252, 0.24);
+    border-left: 6px solid #C084FC;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card);
+}
+
+.single-peaks-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.single-peaks-head h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.single-peaks-count {
+    font-size: 0.76rem;
+    color: rgba(255, 255, 255, 0.68);
+    font-variant-numeric: tabular-nums;
+}
+
+.single-peak-list {
+    display: grid;
+    gap: 6px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+    max-height: 420px;
+    overflow: auto;
+}
+
+.single-peak-item {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    padding: 7px 9px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.045);
+    border-left: 3px solid #C084FC;
+    font-size: 0.76rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.single-peak-label {
+    color: #E9D5FF;
+    font-weight: 800;
+}
+
+.single-peak-item time {
+    color: rgba(255, 255, 255, 0.62);
+}
+
+.single-peak-z {
+    margin-left: auto;
+    color: rgba(255, 255, 255, 0.55);
+}

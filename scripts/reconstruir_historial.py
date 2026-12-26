@@ -41,6 +41,7 @@ def build_time_event(level, items, event_time, direction, groups):
         "level": level,
         "direction": direction,
         "groups": groups,
+        "confirmed": True,
         "variables": [
             {
                 "label": item["label"],

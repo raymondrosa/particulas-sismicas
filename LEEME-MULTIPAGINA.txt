@@ -3,218 +3,107 @@ ACTUALIZACIÓN MULTIPÁGINA DEL OBSERVATORIO
 
 Sube estos archivos a la rama main:
 1. index.html
-2. graficas.html
-3. graficas.js
-4. frecuencias.html
-5. frecuencias.js
-6. mapa.html
-7. mapa.js
-8. mundo.geojson
-9. leaflet.css
-10. leaflet.js
-11. metodologia.html
-12. styles.css
-13. scripts/actualizar_alertas.py
-14. scripts/reconstruir_historial.py
+2. historial.html
+3. historial.js
+4. datos.html
+5. datos.js
+6. graficas.html
+7. graficas.js
+8. frecuencias.html
+9. frecuencias.js
+10. mapa.html
+11. mapa.js
+12. mundo.geojson
+13. leaflet.css
+14. leaflet.js
+15. metodologia.html
+16. styles.css
+17. scripts/actualizar_alertas.py
+18. scripts/reconstruir_historial.py
+19. alertas.json
+20. picos_visuales.json
 
-Conserva fondo.png y logo.jpg. El paquete incluye un alertas.json reconstruido con los eventos de imaginarias del 13 y 15 de diciembre; si tu repositorio ya tiene eventos más recientes, no lo reemplaces: ejecuta el script de reconstrucción para fusionar.
+Conserva fondo.png y logo.jpg. El paquete incluye alertas.json reconstruido y picos_visuales.json. Si tu repositorio ya tiene eventos más recientes, no reemplaces alertas.json: ejecuta el script de reconstrucción para fusionar.
 
-ESTRUCTURA NUEVA
-----------------
-- index.html: guía general, estado, avisos, historial y datos en vivo.
-- graficas.html: gráficas individuales con escala propia y sismos.
-- frecuencias.html: espectros FFT de las 11 series del sensor.
-- frecuencias.js: cálculo FFT, remuestreo, picos y gráficas espectrales.
-- mapa.html: mapa mundial genérico con los sismos M≥6 de los últimos 7 días.
-- mapa.js: lógica del mapa, marcadores, lista y detalles.
-- mundo.geojson: fronteras de países para dibujar el mapa sin teselas externas.
-- leaflet.css / leaflet.js: Leaflet local, sin depender de CDN.
-- metodologia.html: fórmulas, criterios, calibración y limitaciones.
+PÁGINAS
+-------
+- index.html: estado general, avisos recientes y accesos directos.
+- historial.html: línea de tiempo de anomalías confirmadas, avisos espectrales, picos de una muestra y sismos M≥6.
+- datos.html: tarjetas con las últimas mediciones del sensor.
+- graficas.html: series individuales con su propia escala, máximo/mínimo global y sismos.
+- frecuencias.html: espectros FFT de las 11 series y avisos espectrales.
+- mapa.html: mapa mundial vectorial con los sismos M≥6 de 7 días.
+- metodologia.html: fórmulas, umbrales, calibración y limitaciones.
 - styles.css: diseño compartido, banner y navegación.
-- graficas.js: lógica del panel de gráficas.
+- Los archivos .js de cada página contienen su lógica.
 
 RESULTANTE DE ACCELERACIÓN
 --------------------------
 Las componentes X, Y y Z usan cero operacional (mediana robusta de reposo).
 La resultante se refiere a la gravedad media de Puerto Rico:
 
-  a_res = sqrt( aX_op² + aY_op² + (g_PR + aZ_op)² )
-  g_PR = 9.78 m/s²
-
-Así la resultante queda alrededor de 9.78 m/s² y sus variaciones siguen siendo
-detectables. Umbrales de aceleración recalibrados:
-- X/Y/Z: s_min 0.05 m/s², delta_min 0.15 m/s².
-- Resultante: s_min 0.03 m/s², delta_min 0.10 m/s².
-
-HORARIOS
---------
-Todas las marcas de tiempo de las páginas se muestran en UTC.
-
-HISTORIAL
----------
-Cada aviso nuevo incluye "Ver cálculo" con m_B, m_R, x_t, delta, s_B, z y
-umbral. Los avisos antiguos de física molecular quedaron ocultos.
-
-PARTÍCULAS IMAGINARIAS
-----------------------
-Se revisaron los datos de hoy. La serie imaginaria se movió entre 509 y 553,
-pero no superó los umbrales estadísticos (z < 4.5) ni formó un cambio
-sostenido. El evento registrado a las 22:18 UTC fue de partículas reales,
-no imaginarias. Además, los datos del sensor terminan a las 22:35 UTC; después
-de eso la página entra en reposo si no llegan muestras.
-
-CÓMO APLICARLO
---------------
-1. Sube los catorce archivos (y alertas.json si vas a usar el historial reconstruido).
-2. Deja que "Publicar página" despliegue o ejecútalo manualmente.
-3. Ejecuta "Actualizar historial de avisos" si quieres actualizar el historial.
-4. Recarga con Ctrl+F5.
-
-MAPA SÍSMICO
-------------
-- La página mapa.html usa un mapa mundial vectorial local con Leaflet
-  (mundo.geojson). No depende de teselas externas.
-- Si el archivo local faltara, intenta un respaldo de teselas de CARTO.
-- Marca los mismos sismos M≥6 de los últimos 7 días que alimentan la gráfica.
-- Cada marcador muestra magnitud, lugar, hora UTC, profundidad y enlace a USGS.
-- La lista lateral permite centrar el mapa y abrir el detalle del evento.
-- No necesita claves de API.
-
-NOTA
-----
-Los umbrales son experimentales. El sistema no predice terremotos ni sustituye
-a las autoridades oficiales.
-
-
-AMPLIAR GRÁFICAS Y MARCAR AVISOS
---------------------------------
-- Clic en cualquier gráfica para abrirla en grande.
-- Las líneas verticales y los puntos rojos/naranjas marcan las anomalías
-  del historial sobre la variable exacta; ya no se marcan por familia.
-- La línea no lleva texto encima: solo la marca vertical y el punto, para
-  evitar solapamientos.
-- Al pasar el ratón se muestran los valores y la hora UTC.
-- Se retiró la gráfica normalizada superpuesta: cada variable conserva su
-  propia escala, evitando el solapamiento.
-- Las tarjetas y los detalles del cálculo redondean las aceleraciones a
-  4 decimales.
-
-RESULTANTE
-----------
-La resultante se calcula con las componentes corregidas y la gravedad media
-de Puerto Rico:
   a_res = sqrt(aX_op² + aY_op² + (g_PR + aZ_op)²)
   g_PR = 9.78 m/s²
 
+Umbrales de aceleración:
+- X/Y/Z: s_min 0.05 m/s², delta_min 0.15 m/s².
+- Resultante: s_min 0.03 m/s², delta_min 0.10 m/s².
 
-HISTORIAL COMBINADO
--------------------
-- index.html ahora mezcla anomalías de partículas/aceleración con los sismos
-  M≥6 de USGS de los últimos 7 días.
-- Se muestran en orden cronológico por defecto; hay un botón para ver los
-  más recientes primero.
-- Cada anomalía indica el sismo más cercano y el tiempo de diferencia.
-- Cada sismo indica la anomalía más cercana y enlace a USGS.
-- Los avisos temporales siguen siendo solo de partículas reales,
-  imaginarias y aceleración; la física molecular se excluye de esos avisos.
-  Los avisos espectrales pueden incluir cualquier serie analizada.
-
-
-CONFIRMACIÓN DE PICOS
----------------------
-- Un pico solo se registra si al menos 2 de las últimas 3 muestras
-  superan el umbral en la misma dirección.
-- Esto elimina los falsos avisos producidos por una sola muestra
-  anómala del sensor, que era la causa de los picos cada pocas horas.
-- No se bajaron los umbrales: el análisis de 60 días no mostró un
-  precursor consistente en partículas imaginarias ni en la resultante
-  de aceleración.
-
-
-ESCALA DE LAS GRÁFICAS
+PARTÍCULAS IMAGINARIAS
 ----------------------
-- Cada gráfica ajusta su eje Y a su propio rango. Una serie casi plana
-  puede parecer muy variable solo por la escala.
-- Los puntos ámbar y azul son máximo y mínimo de la serie, no avisos.
-- Solo se registra una anomalía cuando se supera el umbral estadístico
-  y, en picos, la confirmación de 2 de las últimas 3 muestras.
-- La serie imaginaria actual se mantiene dentro de su rango normal; no
-  genera aviso aunque su gráfica se vea movida.
+- MAD real ≈ 1 u; antes se usaba un piso de 15 u. Se corrigió a 5 u.
+- Regla de pico: cambio ≥ 4 % y |z| ≥ 4.5, con confirmación de 2 de las últimas 3 muestras.
+- El pico del 13-dic-2026 04:10 UTC ahora cumple el criterio.
 
+HISTORIAL
+---------
+- Orden por defecto: más recientes primero. El botón "Orden cronológico" invierte el orden.
+- Categorías:
+  - Anomalías temporales confirmadas (partículas reales, imaginarias y aceleración).
+  - Avisos espectrales (frecuencia, periodo, amplitud, z y prominencia).
+  - Picos de una muestra: valores extremos aislados que no cumplen la confirmación.
+  - Sismos M≥6 de USGS de los últimos 7 días.
+- Los picos antiguos de partículas reales sin confirmación se muestran en la sección "Picos de una muestra", no en la línea principal.
+- Los eventos reconstruidos se marcan como "Reconstruido retrospectivamente".
+- La física molecular y las coordenadas no forman parte de las anomalías temporales; los avisos espectrales pueden incluir cualquier serie.
 
-PICOS VISUALES
---------------
-- Los picos visuales se muestran siempre en todas las gráficas de series.
-- Marca los máximos y mínimos locales más significativos (hasta 6 por
-  sentido) con puntos violetas huecos.
-- Es una capa solo visual: no crea avisos ni modifica el historial.
-- Ya no hay casilla para activar o desactivar la capa.
-- Los puntos ámbar y azul siguen siendo el máximo y mínimo global de cada serie;
-  las líneas y puntos rojos/naranjas siguen siendo los avisos del historial.
+PICOS DE UNA MUESTRA
+--------------------
+- El generador guarda los candidatos no confirmados en picos_visuales.json.
+- Se muestran en una sección separada del historial.
+- No son avisos confirmados.
+- El generador añade confirmed=true a los avisos temporales nuevos.
 
+GRÁFICAS
+--------
+- Cada gráfica usa su propia escala.
+- Solo se destacan el máximo y el mínimo global de cada serie con puntos ámbar/azul.
+- Se retiraron los puntos violetas de picos locales para no saturar las gráficas.
+- Las líneas y puntos rojos/naranjas siguen siendo las anomalías del historial.
 
-HISTORIAL MÁS RECIENTE
-----------------------
-- El historial abre ahora con los eventos más recientes primero.
-- El botón "Orden cronológico" sigue disponible para verlo del más antiguo al más nuevo.
-- Los picos visuales violetas no se registran como avisos; solo se registran
-  las anomalías que superan los umbrales estadísticos.
-
-
-ANÁLISIS DE FRECUENCIAS
------------------------
-- La página frecuencias.html calcula la FFT de las 11 series:
-  partículas reales, imaginarias, molecular, coordenadas X/Y/Z, ángulo y
-  aceleración X/Y/Z/resultante.
-- Remuestrea a 2 minutos, elimina tendencia lineal, aplica ventana Hann
-  y usa 4096 muestras (ventana aproximada de 5.7 días).
-- Muestra la amplitud contra frecuencia en escala logarítmica y una tabla
-  con los tres picos espectrales principales de cada variable.
-- Rango: frecuencias bajas en mHz (periodos de minutos a días), no la banda
-  sísmica de Hz. 1 mHz = 0.001 Hz. La resolución es aproximadamente 0.002 mHz.
-- Los resultados son descriptivos; no son una predicción sísmica.
-
-
-AVISOS ESPECTRALES
-------------------
-- La página de frecuencias incluye una sección de avisos espectrales.
-- Marca un pico local si supera el fondo de su entorno con |z| ≥ 4.5 y
-  prominencia ≥ 2.5×.
-- Es una descripción de la ventana analizada, no una predicción sísmica.
-- Cada espectro se puede ampliar haciendo clic en la gráfica.
-
-
-AMPLIAR ESPECTROS
------------------
-- Clic en cualquier espectro para abrirlo en grande.
-- Los avisos espectrales aparecen en la propia página de frecuencias y también
-  se registran en el historial.
-- Se exige |z| >= 4.5 frente al fondo local y prominencia >= 2.5x.
-- Son avisos descriptivos de la ventana analizada y se agregan al historial
-  como eventos de tipo espectral, separados de las anomalías temporales.
-
-
-AJUSTE DE UMBRAL DE IMAGINARIAS
--------------------------------
-- La MAD real de partículas imaginarias es ~1 u, pero se usaba un piso
-  de 15 u, que hacía que un aumento de 20-25 u pareciera z ~1.5.
-- Se cambió el piso a 5 u y se añadió pico de imaginarias:
-  cambio >= 4 % y |z| >= 4.5, con confirmación de 2 de 3 muestras.
-- El evento del 13-dic-2026 04:10 UTC ahora cumple el criterio de pico.
-- El M7.1 de Hokkaido del 18-dic-2026 no mostró un aumento sostenido previo
-  de partículas imaginarias en la ventana analizada; no se fuerza un aviso.
-- Las ventanas 240/1200 muestras equivalen a ~6 h/~30 h con el muestreo
-  actual (~1.5 min), no a 1 h/5 h.
-
+FRECUENCIAS
+-----------
+- 11 series: partículas reales, imaginarias, molecular, X/Y/Z, ángulo y aceleración X/Y/Z/resultante.
+- Remuestreo a 2 min, 4096 muestras, tendencia lineal eliminada, ventana Hann y FFT.
+- Rango: frecuencias bajas en mHz; 1 mHz = 0.001 Hz.
+- Cada espectro se amplía con clic.
+- Avisos espectrales: |z| ≥ 4.5 y prominencia ≥ 2.5×.
 
 RECONSTRUCCIÓN RETROSPECTIVA
 ----------------------------
-- Desde scripts/: ejecuta
-    python scripts/reconstruir_historial.py --days 10
-- Revisa los últimos días con las mismas reglas del generador y añade
-  eventos confirmados que falten, sin borrar los existentes.
-- Se añadieron al historial los picos de imaginarias del 13-dic 04:08:58 UTC,
-  15-dic 03:59:33 UTC y 15-dic 07:34:52 UTC.
-- Los eventos recuperados se marcan como "Reconstruido retrospectivamente".
-- El archivo alertas.json del paquete ya contiene la secuencia actualizada.
-  Si tu repo tiene avisos más nuevos, ejecuta el script en lugar de sustituirlo.
+Desde scripts/:
+
+  python scripts/reconstruir_historial.py --days 10
+
+Revisa los últimos días con las mismas reglas y añade eventos confirmados que falten, sin borrar los existentes. Se añadieron los picos de imaginarias del 13-dic 04:08:58 UTC, 15-dic 03:59:33 UTC y 15-dic 07:34:52 UTC. Alertas.json ya contiene la secuencia (45 eventos; 3 reconstruidos).
+
+CÓMO APLICARLO
+--------------
+1. Sube los veinte archivos.
+2. Deja que "Publicar página" despliegue o ejecútalo manualmente.
+3. Ejecuta "Actualizar historial de avisos" para actualizar el historial.
+4. Recarga con Ctrl+F5.
+
+NOTA
+----
+Los umbrales son experimentales. El sistema no predice terremotos ni sustituye a las autoridades oficiales.

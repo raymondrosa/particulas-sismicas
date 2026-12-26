@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <meta name="description" content="Historial cronológico de anomalías, avisos espectrales, picos de una muestra y sismos M≥6 del Observatorio Internacional de Partículas del TOA.">
+    <title>Historial · Observatorio Internacional de Partículas del TOA</title>
+    <link rel="stylesheet" href="styles.css?v=11">
+    <script src="historial.js" defer></script>
+</head>
+<body class="history-page-body">
+
+    <div class="header-container">
+        <div class="header-row">
+            <img src="logo.jpg" alt="Logo Observatorio Internacional de Partículas del TOA" class="logo" loading="lazy" width="130" height="auto" decoding="async">
+            <div class="header-copy">
+                <p class="header-kicker">International TOA Particle Observatory</p>
+                <h1>Observatorio de Partículas del TOA</h1>
+                <p class="header-subtitle">Historial de avisos · anomalías, espectros, picos de una muestra y sismos · UTC</p>
+            </div>
+            <div class="status">
+                <span class="status-circle" style="background-color: #22D3EE;"></span>
+                <span>Línea de tiempo UTC</span>
+            </div>
+        </div>
+    </div>
+
+    <nav class="section-nav" aria-label="Secciones del sitio">
+        <a href="index.html">Inicio</a>
+        <a href="historial.html" aria-current="page">Historial</a>
+        <a href="datos.html">Datos</a>
+        <a href="graficas.html">Gráficas</a>
+        <a href="frecuencias.html">Frecuencias</a>
+        <a href="mapa.html?v=4">Mapa</a>
+        <a href="metodologia.html">Metodología</a>
+        <a href="index.html#donativos">Donativos</a>
+    </nav>
+
+    <main>
+    <section class="alert-history" id="alertHistory" aria-labelledby="alertHistoryTitle">
+        <div class="alert-history-head">
+            <h2 id="alertHistoryTitle">Historial de avisos y sismos</h2>
+            <span class="alert-history-counts" id="alertHistoryCounts"></span>
+            <span class="alert-history-time" id="alertHistoryTime"></span>
+            <span class="alert-history-check" id="alertHistoryCheck"></span>
+        </div>
+        <p class="alert-history-note">Línea de tiempo experimental que combina anomalías de partículas/aceleración con los sismos M≥6.0 de USGS de los últimos 7 días. La física molecular se muestra en su gráfica como referencia, pero no genera avisos. Los picos requieren confirmación en al menos 2 de las últimas 3 muestras; una muestra aislada del sensor no genera aviso. Los picos de una muestra se muestran en una sección separada y no se mezclan con los avisos confirmados. Los avisos espectrales se registran como un tipo de evento separado, con frecuencia, periodo y significancia. Los eventos recuperados del pasado se marcan como reconstruidos. Todo en UTC.</p>
+        <div class="alert-history-toolbar">
+            <div class="history-legend" aria-label="Leyenda del historial">
+                <span><i class="history-dot anomaly"></i> Anomalías</span>
+                <span><i class="history-dot quake"></i> Sismos M≥6</span>
+            </div>
+            <div class="history-sort" role="group" aria-label="Orden del historial">
+                <button type="button" id="historySortAsc">Orden cronológico</button>
+                <button type="button" id="historySortDesc" class="active">Más recientes</button>
+            </div>
+        </div>
+        <ul class="alert-history-list" id="alertHistoryList" aria-live="polite">
+            <li class="alert-history-empty">Cargando historial…</li>
+        </ul>
+        <p class="alert-history-foot">El historial registra anomalías y sismos; su lectura es un pronóstico experimental.</p>
+    </section>
+
+        <section class="single-peaks" id="singlePeaks" aria-labelledby="singlePeaksTitle">
+            <div class="single-peaks-head">
+                <h2 id="singlePeaksTitle">Picos de una muestra</h2>
+                <span class="single-peaks-count" id="singlePeakCount"></span>
+            </div>
+            <p class="alert-history-note">Valores extremos aislados que superaron el umbral, pero no la confirmación de 2 de las últimas 3 muestras. Son una categoría separada de los avisos confirmados y no se mezclan con la línea de tiempo principal.</p>
+            <ul class="single-peak-list" id="singlePeakList" aria-live="polite">
+                <li class="alert-history-empty">Cargando picos de una muestra…</li>
+            </ul>
+        </section>
+    </main>
+
+    <div class="page-cta">
+        <h2>Volver al estado general</h2>
+        <p>Resumen del monitoreo, gráficas y análisis de frecuencias.</p>
+        <a href="index.html">Ir al inicio →</a>
+        <a href="datos.html">Ver datos →</a>
+        <a href="graficas.html">Abrir gráficas →</a>
+    </div>
+
+    <div class="footer">
+        <strong>CC-SA Prof. Raymond Rosa Ávila</strong> &bull; Observatorio Internacional de Partículas del TOA &bull; 2026
+    </div>
+
+</body>
+</html>

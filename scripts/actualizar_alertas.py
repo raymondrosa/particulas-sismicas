@@ -32,6 +32,7 @@ except AttributeError:
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 ALERTAS_PATH = BASE_DIR / "alertas.json"
+PICOS_PATH = BASE_DIR / "picos_visuales.json"
 
 CHANNELS = {
     "ch1": (2439912, "BCX6UVTLQZ7VMK4F"),
@@ -125,6 +126,7 @@ def fetch_feeds(channel_id, api_key):
 def analyze(feeds_by_channel):
     results = []
     recent_spikes = []
+    single_spikes = []
 
     # Cero operacional vectorial del acelerómetro.
     raw_ch2 = feeds_by_channel.get("ch2", [])
@@ -238,28 +240,29 @@ def analyze(feeds_by_channel):
             change = abs(value - center)
             relative_ok = not min_relative or change >= abs(center) * min_relative
             sign = 1 if value >= center else -1
-            if (change >= min_delta and relative_ok and abs((value - center) / sigma) >= spike_z
-                    and spike_confirmed(values, center, sigma, min_delta, spike_z, sign, index)):
-                recent_spikes.append(
-                    {
-                        "label": label,
-                        "unit": unit,
-                        "group": group,
-                        "state": "spike",
-                        "delta": value - center,
-                        "z_recent": (value - center) / sigma,
-                        "z_last": (value - center) / sigma,
-                        "baseline": center,
-                        "sigma": sigma,
-                        "min_delta": min_delta,
-                        "min_relative": min_relative,
-                        "z_threshold": spike_z,
-                        "recent_median": recent_center,
-                        "last_value": value,
-                        "direction": "up" if value >= center else "down",
-                        "timestamp": created_at,
-                    }
-                )
+            if (change >= min_delta and relative_ok and abs((value - center) / sigma) >= spike_z):
+                candidate = {
+                    "label": label,
+                    "unit": unit,
+                    "group": group,
+                    "state": "spike",
+                    "delta": value - center,
+                    "z_recent": (value - center) / sigma,
+                    "z_last": (value - center) / sigma,
+                    "baseline": center,
+                    "sigma": sigma,
+                    "min_delta": min_delta,
+                    "min_relative": min_relative,
+                    "z_threshold": spike_z,
+                    "recent_median": recent_center,
+                    "last_value": value,
+                    "direction": "up" if value >= center else "down",
+                    "timestamp": created_at,
+                }
+                if spike_confirmed(values, center, sigma, min_delta, spike_z, sign, index):
+                    recent_spikes.append(candidate)
+                else:
+                    single_spikes.append(candidate)
 
     strong = [r for r in results if r["state"] == "strong"]
     watch = [r for r in results if r["state"] == "watch"]
@@ -301,6 +304,7 @@ def analyze(feeds_by_channel):
         "signals": active,
         "strong_groups": strong_groups,
         "calibrated": feeds_by_channel,
+        "single_spikes": single_spikes,
     }
 
 
@@ -541,6 +545,51 @@ def analyze_spectral(feeds_by_channel):
     }
 
 
+def update_single_peaks(single_spikes, now):
+    """Guarda picos de una sola muestra en un archivo separado del historial."""
+    if not single_spikes:
+        return 0
+    existing = []
+    if PICOS_PATH.exists():
+        try:
+            payload = json.loads(PICOS_PATH.read_text(encoding="utf-8"))
+            existing = payload.get("peaks", []) if isinstance(payload, dict) else []
+        except (OSError, ValueError):
+            existing = []
+    seen = {(item.get("label"), item.get("timestamp")) for item in existing}
+    added = 0
+    for item in single_spikes:
+        key = (item.get("label"), item.get("timestamp"))
+        if key in seen:
+            continue
+        seen.add(key)
+        existing.append({
+            "timestamp": item.get("timestamp"),
+            "label": item.get("label"),
+            "group": item.get("group"),
+            "unit": item.get("unit"),
+            "value": round(item.get("last_value", 0.0), 4),
+            "baseline": round(item.get("baseline", 0.0), 4),
+            "delta": round(item.get("delta", 0.0), 4),
+            "z": round(item.get("z_last", 0.0), 2),
+            "relative": None if item.get("group") == "aceleracion" else
+                round(abs(item.get("delta", 0.0)) / abs(item.get("baseline") or 1.0), 4),
+            "direction": item.get("direction"),
+        })
+        added += 1
+    if not added:
+        return 0
+    existing.sort(key=lambda item: parse_time(item.get("timestamp", "")) or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
+    existing = existing[:300]
+    payload = {
+        "version": 1,
+        "updated_at": now.isoformat().replace("+00:00", "Z"),
+        "peaks": existing,
+    }
+    PICOS_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return added
+
+
 def main():
     try:
         feeds = {
@@ -602,6 +651,7 @@ def main():
                 "level": level,
                 "direction": direction,
                 "groups": groups,
+                "confirmed": True,
                 "variables": [
                     {
                         "label": item["label"],
@@ -651,8 +701,12 @@ def main():
     else:
         print("Sin picos espectrales significativos.")
 
+    single_added = update_single_peaks(result.get("single_spikes", []), now)
+    if single_added:
+        print(f"Picos de una muestra registrados en picos_visuales.json: {single_added}")
+
     if not added:
-        print("Sin eventos nuevos: no se modifica alertas.json.")
+        print("Sin eventos principales nuevos: no se modifica alertas.json.")
         return 0
 
     sort_events()

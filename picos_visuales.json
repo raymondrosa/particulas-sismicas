@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-26T15:35:10.213259Z",
+  "peaks": [
+    {
+      "timestamp": "2026-12-26T14:42:24Z",
+      "label": "Partículas reales",
+      "group": "particulas",
+      "unit": "u",
+      "value": 618.0,
+      "baseline": 522.0,
+      "delta": 96.0,
+      "z": 6.4,
+      "relative": 0.1839,
+      "direction": "up"
+    },
+    {
+      "timestamp": "2026-12-26T12:14:21Z",
+      "label": "Partículas reales",
+      "group": "particulas",
+      "unit": "u",
+      "value": 617.0,
+      "baseline": 522.0,
+      "delta": 95.0,
+      "z": 6.33,
+      "relative": 0.182,
+      "direction": "up"
+    }
+  ]
+}
