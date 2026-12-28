@@ -32,7 +32,7 @@ PÁGINAS
 - datos.html: tarjetas con las últimas mediciones del sensor.
 - graficas.html: series individuales con su propia escala, máximo/mínimo global y sismos.
 - frecuencias.html: espectros FFT de las 11 series y avisos espectrales.
-- mapa.html: mapa mundial vectorial con los sismos M≥6 de 7 días.
+- mapa.html: mapa mundial vectorial con los sismos M≥6 de 10 días.
 - metodologia.html: fórmulas, umbrales, calibración y limitaciones.
 - styles.css: diseño compartido, banner y navegación.
 - Los archivos .js de cada página contienen su lógica.
@@ -62,7 +62,7 @@ HISTORIAL
   - Anomalías temporales confirmadas (partículas reales, imaginarias y aceleración).
   - Avisos espectrales (frecuencia, periodo, amplitud, z y prominencia).
   - Picos de una muestra: valores extremos aislados que no cumplen la confirmación.
-  - Sismos M≥6 de USGS de los últimos 7 días.
+  - Sismos M≥6 de USGS de los últimos 10 días.
 - Los picos antiguos de partículas reales sin confirmación se muestran en la sección "Picos de una muestra", no en la línea principal.
 - Los eventos reconstruidos se marcan como "Reconstruido retrospectivamente".
 - La física molecular y las coordenadas no forman parte de las anomalías temporales; los avisos espectrales pueden incluir cualquier serie.

@@ -55,7 +55,9 @@
 
     function buildUrl() {
         const end = new Date();
-        const start = new Date(end.getTime() - 7 * 24 * 60 * 60 * 1000);
+        const start = new Date(end);
+        start.setUTCHours(0, 0, 0, 0);
+        start.setUTCDate(start.getUTCDate() - 10);
         return USGS_URL
             + '&starttime=' + encodeURIComponent(start.toISOString())
             + '&endtime=' + encodeURIComponent(end.toISOString());
@@ -113,7 +115,7 @@
         if (!events.length) {
             const empty = document.createElement('p');
             empty.className = 'map-empty';
-            empty.textContent = 'No hay sismos M≥6 en los últimos 7 días.';
+            empty.textContent = 'No hay sismos M≥6 en los últimos 10 días.';
             list.appendChild(empty);
             return;
         }

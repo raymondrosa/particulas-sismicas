@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
-    <meta name="description" content="Mapa mundial de los sismos M≥6 registrados por USGS en los últimos 7 días, con magnitud, lugar, profundidad y hora UTC.">
+    <meta name="description" content="Mapa mundial de los sismos M≥6 registrados por USGS en los últimos 10 días, con magnitud, lugar, profundidad y hora UTC.">
     <title>Mapa sísmico · Observatorio Internacional de Partículas del TOA</title>
     <link rel="stylesheet" href="leaflet.css?v=4">
     <link rel="stylesheet" href="styles.css?v=11">
     <script src="leaflet.js?v=4" defer></script>
-    <script src="mapa.js?v=4" defer></script>
+    <script src="mapa.js?v=5" defer></script>
 </head>
 <body class="map-page-body">
 
@@ -18,7 +18,7 @@
             <div class="header-copy">
                 <p class="header-kicker">International TOA Particle Observatory</p>
                 <h1>Observatorio de Partículas del TOA</h1>
-                <p class="header-subtitle">Mapa sísmico mundial · M≥6.0 · últimos 7 días · UTC</p>
+                <p class="header-subtitle">Mapa sísmico mundial · M≥6.0 · últimos 10 días · UTC</p>
             </div>
             <div class="status">
                 <span class="status-circle" style="background-color: #22D3EE;"></span>
@@ -40,7 +40,7 @@
 
     <main class="map-page">
         <h2 class="section-title" id="mapa">Mapa sísmico mundial</h2>
-        <p class="page-note">Sismos M≥6.0 registrados por USGS en los últimos 7 días. El tamaño y el color del marcador representan la magnitud. Clic en un evento de la lista para centrar el mapa y abrir su detalle.</p>
+        <p class="page-note">Sismos M≥6.0 registrados por USGS en los últimos 10 días. El tamaño y el color del marcador representan la magnitud. Clic en un evento de la lista para centrar el mapa y abrir su detalle.</p>
 
         <div class="map-layout">
             <div class="map-shell">

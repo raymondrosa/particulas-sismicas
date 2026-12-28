@@ -14,7 +14,8 @@
             function getUSGSURL() {
                 const end = new Date();
                 const start = new Date(end);
-                start.setDate(start.getDate() - 7);
+                start.setUTCHours(0, 0, 0, 0);
+                start.setUTCDate(start.getUTCDate() - 10);
                 const startParam = encodeURIComponent(start.toISOString());
                 const endParam = encodeURIComponent(end.toISOString());
                 return `https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=${startParam}&endtime=${endParam}&minmagnitude=6&orderby=time`;

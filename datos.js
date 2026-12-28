@@ -106,7 +106,9 @@
     async function updateUSGS() {
         try {
             const end = new Date();
-            const start = new Date(end.getTime() - 7 * 24 * 60 * 60 * 1000);
+            const start = new Date(end);
+            start.setUTCHours(0, 0, 0, 0);
+            start.setUTCDate(start.getUTCDate() - 10);
             const url = 'https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&minmagnitude=6&orderby=time'
                 + '&starttime=' + encodeURIComponent(start.toISOString())
                 + '&endtime=' + encodeURIComponent(end.toISOString());

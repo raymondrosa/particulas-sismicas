@@ -506,10 +506,16 @@
         }).filter(Boolean);
     }
 
+    function usgsStart() {
+        const start = new Date();
+        start.setUTCHours(0, 0, 0, 0);
+        start.setUTCDate(start.getUTCDate() - 10);
+        return start;
+    }
+
     function usgsUrl() {
         const end = new Date();
-        const start = new Date(end);
-        start.setDate(start.getDate() - 7);
+        const start = usgsStart();
         return 'https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson'
             + '&starttime=' + encodeURIComponent(start.toISOString())
             + '&endtime=' + encodeURIComponent(end.toISOString())
@@ -534,7 +540,7 @@
             setCaption('earthquakes', points.length ? 'M' + maxVal.toFixed(1) : '');
             chartMeta.earthquakes = { labels: [], times: points.map(point => point.x) };
             const lines = buildAlertLines(chartMeta.earthquakes, null, true);
-            const range = { min: Date.now() - 7 * 24 * 60 * 60 * 1000, max: Date.now() };
+            const range = { min: usgsStart().getTime(), max: Date.now() };
             if (seismicChart) {
                 const dataset = seismicChart.data.datasets[0];
                 dataset.data = points;
